@@ -41,6 +41,10 @@ WQrView(controller: controller, scanOnce: false);
   `Duration.zero` 关闭；
 - 运行期改 `cameraFacing` / `formatsAllowed` 会重建平台视图（相机重启、扫描状态重置）；
 - 未挂载（`isAttached == false`）时相机方法与 `restart()` 都抛 `StateError`；
+- iOS 退扫码页卡顿来自旧 `qr_code_scanner` 1.x 的 dispose 同步停相机；本包依赖
+  `qr_code_scanner_plus >=2.1.2`（含 2.0.12 / 2.1.2 修复），不要降级，也不要直接调
+  `QRViewController.dispose()`（2.1+ 已 no-op，视图卸载时自释放）；权限拒绝后的延迟跳转
+  要先判断页面是否还存活；
 - 扫中变绿用 `WQrOverlayStyle.successColor`（opt-in，单次模式，保持到 `restart()`）；
   不要自绘扫描框几何，透明 `overlayColor` 会把边框一起抹掉（`explain WQrOverlayStyle`）。
 
