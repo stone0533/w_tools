@@ -333,22 +333,35 @@ PUBLISH_HOSTED_URL=https://your.pub.host bash scripts/publish_package.sh package
 | 快照写入失败（脚本保留 staging） | 按脚本打印的 `check_public_api_diff.py --snapshot-from ...` 重跑 | 不要手写快照 |
 | 发根包被拦（快照未合入 / 约束不满足） | `bash scripts/release_check.sh --strict` | 先合快照 PR，再 `git pull --ff-only` |
 | 误用 `--yes` | —— | 它只跳 y/N 确认，不跳校验；已发布版本不可回滚，只能 fix-forward |
-| publish 卡住 / 无输出 | 检查 `HTTPS_PROXY`；publish 有 180s 无输出 watchdog | 超时后先查 pub.dev 是否已有版本；已上传则从归档补快照，再 `--resume` |
+| publish 卡住 / 无输出 | 先确认代理能不能转发 `pub.dev`；默认直连发布；publish 有 180s 无输出 watchdog | 超时后先查 pub.dev 是否已有版本；已上传则从归档补快照，再 `--resume` |
 
 细节（代理、`--yes`、快照分支）见下文「常见坑」。
 
 ## 常见坑
 
-- **`pub login` / `pub publish` 卡住、没有任何输出**：pub 的 OAuth 校验要连
+- **`pub login` 卡住、没有任何输出**：pub 的 OAuth 校验要连
   `accounts.google.com` / `oauth2.googleapis.com`，这两个域直连不通时 pub 没有超时，
   进程会停在 `SYN_SENT`，看起来像"命令没反应"（`pub.dev` 自己直连是通的）。
-  本机（维护者）Clash 在 `127.0.0.1:7890`，先导出代理再跑：
+  需要刷新 token 时用维护者本机代理（Clash，`127.0.0.1:7890`）：
   ```bash
   export HTTPS_PROXY=http://127.0.0.1:7890
   export HTTP_PROXY=http://127.0.0.1:7890
   export NO_PROXY=localhost,127.0.0.1,pub.flutter-io.cn,storage.flutter-io.cn,pub.dev
   dart pub login   # 秒回 "You are already logged in as ..." 即代理生效
   ```
+- **发布时不要默认带着代理**：代理通常只转发 Google 域，`pub.dev` / `storage.googleapis.com`
+  / `github.com` 走直连更稳。代理转发不了 `pub.dev` 时，`dart pub publish` 会在
+  `Uploading...` 后以 `Connection terminated during handshake` 失败（2026-12-04 实际踩过）。
+  推荐流程：需要登录时用代理跑一次 `dart pub login`，然后在**不导出代理**的环境执行
+  `publish_package.sh`。用代理发布前先探活两条（结果不应是 `000`）：
+  ```bash
+  curl -x http://127.0.0.1:7890 https://pub.dev
+  curl -x http://127.0.0.1:7890 https://oauth2.googleapis.com
+  ```
+- **GitHub 网络**：`publish_package.sh` 的发布前保护会 `git fetch`，GitHub SSH 需要 VPN 开启。
+  网络异常时先问维护者，不要自行启停 VPN、改 `git remote`，也不要为了绕过 fetch 加 `--force`
+  ——它只应作为「已手动核对 HEAD == origin/main、干净 main、release_check 通过」的明确例外，
+  并写清 `--reason`。
 
 `publish_package.sh` 还会在正式 publish 前做 3s 网络预检（默认只警告；`--require-network`
 可硬失败），并带 180s 无输出 / 600s 总超时 watchdog；超时后先查 pub.dev 是否已有该版本，不要直接重试。
