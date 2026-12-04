@@ -25,6 +25,14 @@
 - Android 需声明 `CAMERA` 权限；iOS 需配置 `NSCameraUsageDescription`
 - 本包最低要求 Flutter 3.38.0
 
+## 生命周期与 iOS 返回卡顿
+
+iOS 上退出扫码页卡 1–3 秒，根因是旧 `qr_code_scanner` 1.x 在 `dispose` 时同步停相机会阻塞主线程。
+本包依赖 `qr_code_scanner_plus >=2.1.2`，已包含 2.0.12 的「dispose 改 pause」与 2.1.2 的
+「弹出页面时 resume 崩溃」修复；不要降级到更早版本，也不要直接调用 `QRViewController.dispose()`
+（2.1+ 已 no-op，`QRView` 卸载时自释放）。页面 `dispose()` 里只需 `WQrController.dispose()`；
+权限拒绝后做延迟跳转时，先判断页面是否还存活。
+
 ## 安装
 
 ```yaml

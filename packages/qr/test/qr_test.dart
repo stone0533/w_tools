@@ -888,5 +888,28 @@ void main() {
       expect(scanned, isEmpty);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('卸载 WQrView 时由插件自释放，不额外发相机命令；重复 dispose 幂等', (tester) async {
+      final controller = _newController();
+      await pumpQrView(tester, controller: controller);
+
+      platformCalls.clear();
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('done'))),
+      );
+      await tester.pump();
+
+      expect(controller.isAttached, isFalse);
+      // 我们的 wrapper 不在卸载时主动 pause / stop：iOS 的 teardown 由插件在
+      // 视图销毁时按系统版本处理（宿主测试里 Platform.isIOS 为 false，只能断言
+      //「没有额外的 pause」）。
+      expect(platformCalls, isNot(contains('pauseCamera')));
+      expect(tester.takeException(), isNull);
+
+      // 调用方在页面 dispose 里重复释放也必须幂等
+      await controller.dispose();
+      await controller.dispose();
+      expect(tester.takeException(), isNull);
+    });
   });
 }
