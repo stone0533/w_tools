@@ -1,3 +1,9 @@
+## 2.9.16
+
+### Changed
+- catalog：`WQrView` 增加 iOS 退页卡顿 / 延迟跳转两条 pitfalls（依赖 `qr_code_scanner_plus >=2.1.2`，
+  不要降级、不要直接调 `QRViewController.dispose()`）。
+
 ## 2.9.15
 
 ### Changed

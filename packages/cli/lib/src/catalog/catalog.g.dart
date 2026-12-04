@@ -1601,7 +1601,7 @@ const List<CatalogEntry> catalogEntries = <CatalogEntry>[
     docsAnchor: null,
     aliases: <String>["onQRViewCreated", "noPermissionCallback"],
     usage: "final controller = WQrController();\nWQrView(\n  controller: controller,\n  onScanned: (WQrScanResult result) => debugPrint(result.code),\n);\n",
-    pitfalls: <String>["controller 必传：组件不再内部创建，页面 dispose() 里释放", "默认 scanOnce=true：首条有效码后暂停相机，再扫要 controller.restart()", "scanThrottle 只在连续模式（scanOnce: false）对连续相同内容节流", "运行期改 cameraFacing / formatsAllowed 会重建平台视图（相机重启）", "style: null 时全屏扫描，不绘制扫描框", "Android 配 CAMERA 权限；iOS 配 NSCameraUsageDescription"],
+    pitfalls: <String>["controller 必传：组件不再内部创建，页面 dispose() 里释放", "默认 scanOnce=true：首条有效码后暂停相机，再扫要 controller.restart()", "scanThrottle 只在连续模式（scanOnce: false）对连续相同内容节流", "运行期改 cameraFacing / formatsAllowed 会重建平台视图（相机重启）", "style: null 时全屏扫描，不绘制扫描框", "Android 配 CAMERA 权限；iOS 配 NSCameraUsageDescription", "iOS 退页卡顿：旧 qr_code_scanner 1.x 在 dispose 同步停相机会阻塞主线程；本包依赖 qr_code_scanner_plus >=2.1.2（含 2.0.12 / 2.1.2 修复），不要降级，也不要直接调 QRViewController.dispose()（视图卸载时自释放）", "权限拒绝后做延迟跳转时先判断页面是否还存活，不要无条件 Get.back()"],
     related: <String>["`WQrController`", "`WQrOverlayStyle`", "`WQrScanResult`"],
     teach: true,
   ),
