@@ -99,7 +99,7 @@ class StoreItem implements WMapItem {
 | `googleMapController` | `GoogleMapController?` | Google 地图控制器（由 `WMap` 在 onMapCreated 时写入） |
 | `markers` | `Set<Marker>` | Marker 集合 |
 | `maps` | `List<T>?` | 地图数据列表 |
-| `cameraPosition` | `CameraPosition?` | 初始相机位置（`maps` 为空时为 null） |
+| `cameraPosition` | `CameraPosition?` | 初始相机位置；无可用条目时回落到 `initialCamera`（两者都空时为 null） |
 | `icon` | `BitmapDescriptor?` | Marker 图标（为 null 时使用默认图标） |
 | `iconAsset` | `String?` | 包内加载并缓存的资产图标路径 |
 | `imagePixelRatio` | `double` | `iconAsset` 的像素密度 |
@@ -113,7 +113,7 @@ class StoreItem implements WMapItem {
 | 方法 | 说明 |
 |------|------|
 | `WMapZone({...})` | 构造函数，自动调用 `initMap()` |
-| `initMap()` | 依据 `maps` 生成 `markers`，首个条目作为初始相机位置（`maps` 为空时 `cameraPosition = null`） |
+| `initMap()` | 依据 `maps` 生成 `markers`，首个条目作为初始相机位置（`maps` 为空时回落到 `initialCamera`） |
 | `update(maps)` | 更新数据并重新初始化 |
 | `addMarkerTapListener(listener)` | 注册 Marker 点击回调（支持多个 `WMap` 共享同一 zone） |
 | `removeMarkerTapListener(listener)` | 移除 Marker 点击回调 |

@@ -31,7 +31,7 @@ Token、日志、重试、指标都是按需加；下面「高级配置」里的
 - **统一错误**：`WApiException` 按 `kind` 分类，不写死用户文案
 - **拦截器**：`WLogInterceptor` 日志（默认脱敏 Authorization / Cookie 等敏感头与 password / token 等敏感 body）、`WTokenInterceptor` Token 注入与 401 刷新
 - **配置收敛**：`WApiSettings` 提供默认 `BaseOptions` 与日志回调
-- **元数据**：`WApiClient.send` / `downloadResponse` 保留 status / headers，`page` 可从响应头读 total
+- **元数据**：`WApiClient.send` / `downloadResponse` 保留 status / headers（页头 total 从 headers 读）
 - **可选重试 / 指标**：`WRetryInterceptor`、`WMetricsInterceptor`（默认关闭）
 
 ## 安装

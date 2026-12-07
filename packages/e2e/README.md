@@ -87,7 +87,8 @@ flutter run -d <device> -t tool/main_e2e.dart \
 
 - 生效条件：`E2E=1`（或 `true`）+ 账号/密码非空 + **debug**
 - profile 默认不生效；确实要做 profile E2E 时显式加 `--dart-define=E2E_PROFILE=1`
-- release 永远不生效；`--dart-define` 会进入 debug/profile 构建产物，只用于测试账号
+- release：`E2eConfig.fromEnvironment()` 返回 skip；手动构造 `E2eConfig(enabled: true)` 不会经过这层检查，
+  调用方需自己保证不把测试账号带进 release
 - 条件不满足时 `run()` 返回 `false` 并打一行 `[E2E] skip: <reason>`；不再静默返回
 - `run()` 返回 `false`：条件不满足 / 登录失败 / 超时
 - `beforeLogin` 在 `login` 之前 await；它抛错时返回 `false`，不会继续登录

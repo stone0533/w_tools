@@ -76,7 +76,7 @@ final results = await WAsync.tryAll<String>([
 ], onError: (error) => log(error));
 ```
 
-`tryAll` 保留每个结果；页面自己在调用点维护 loading 布尔。
+`tryAll` 保留每个结果；loading 用 `onStart` / `onFinally`，不要自己在调用点维护布尔。
 
 ### 上传文件
 

@@ -114,14 +114,15 @@ JSON 仍保留 raw 值；`shot --real` 失败会带上 `state=unavailable` 之�
 
 所有 `--json` 输出都带 `schemaVersion: 2`、`ok`、`command` 和 `platform`
 （`ios-simulator` / `ios-device` / `android`），解析失败时也会带 `platform`；能定位到单台设备的命令还会带
-`deviceId`（udid 或 Android serial）。坐标类命令同时给出 `device`（输入坐标）与 `screen`（换算后的屏幕坐标；
-Android 两者都是截图像素）。
+`deviceId`（udid 或 Android serial）。坐标类命令在 iOS 同时给出 `device`（输入坐标）与
+`screen`（换算后的屏幕坐标）；Android 只有 `device`，单位是截图像素。
 
 `ok` 只表示「命令是否按预期完成」：`verify` 画面没变化仍是 `ok:true` + 退出码 1（findings）；
 `wait` 超时是 `ok:false` + 退出码 3。
 
-`verify` / `wait` 同时给出 `region`（用户输入，与 tap 同坐标系）与 `regionPixels`（实际参与指纹比较的
-截图 px）；`size` 回退时额外带 `scaleReason`（`no-device-type` / `no-devicetypes` /
+`verify` / `wait` 在 iOS 同时给出 `region`（用户输入，与 tap 同坐标系）与 `regionPixels`
+（实际参与指纹比较的截图 px）；Android 只有 `region`（`wait` 只返回 `stable` / `deviceId`，
+`verify` 不含 `regionPixels`）。`size` 回退时额外带 `scaleReason`（`no-device-type` / `no-devicetypes` /
 `unknown-device-type` / `no-capabilities`），避免只知道「回退了」却不知道卡在哪一步。
 `verify` 没变化时还可能带 `mouseButtonDown`（探针结果）与 `releasedMouse`（检测到左键按下并释放成功），
 以及 `hint` 排查提示。

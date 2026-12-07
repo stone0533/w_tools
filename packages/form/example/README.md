@@ -54,6 +54,7 @@ WForm(
   validatorSettings: const WFormValidatorSettings(
     showBorderError: true,
     continueOnError: true,
+  ),
   readOnly: isReadOnly,
   child: ListView(...),
 )
@@ -121,7 +122,8 @@ WForm(
   validatorSettings: const WFormValidatorSettings(
     showBorderError: true,
     continueOnError: true,
-  ...
+  ),
+  child: ...,
 )
 
 // 页面提交时直接使用默认设置

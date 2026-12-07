@@ -1,3 +1,8 @@
+## Unreleased
+
+### Fixed
+- `WFormController.requireOf` 缺少 `WForm` 祖先时的错误信息改为指向 `WForm`，不再提已移除的 `WFormScope`。
+
 ## 8.2.1
 
 ### Fixed

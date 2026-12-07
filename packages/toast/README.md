@@ -8,9 +8,10 @@
 ## 特性
 
 - 统一配置：时长、对齐、背景色、动画时长、关闭回调
-- 六种入口：`showText` / `showSuccess` / `showError` / `showWarning` / `showLoading` / `showCustom`
+- 六种入口 + 遮罩：`showText` / `showSuccess` / `showError` / `showWarning` / `showLoading` /
+  `showCustom`；遮罩提示 `showModal`
 - 加载提示全局唯一，重复调用会先关闭上一个
-- `copy()` / `copyWith()` 复用配置
+- `copyWith()` 复用配置（`copy()` 随 `WToastConfig` 在 2.0 删除）
 - 显示失败时不会抛异常，可通过 `onError` 观测
 
 ## 安装

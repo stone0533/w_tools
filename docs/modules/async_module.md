@@ -116,8 +116,8 @@ Future 返回 `ArgumentError`。
 - `WAsyncController.list` 额外保留空列表 → empty、`state.data` unmodifiable；
 - `replaceData` 取消在飞 `load`，旧结果不写回；
 - `onError` 只是失败兜底通知，四态仍由 Controller 维护；
-- `isEmpty` 是同步回调，不要抛错：`load()` 会把回调抛错转为 `failed` 并通知 `onError`；
-  `replaceData()` 会同步抛出（编程错误直接暴露）。
+- `isEmpty` 是同步回调，不要抛错：`load()` 与 `replaceData()` 都会把回调抛错转为
+  `failed` 并通知 `onError`，不向调用方抛出。
 
 ### WAsyncPagedController
 

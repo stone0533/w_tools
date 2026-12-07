@@ -144,7 +144,7 @@ void main() {
   });
 
   testWidgets('WFormTextFieldCore — 无 WFormScope 时 build 抛异常', (tester) async {
-    // 没有 WFormScope 祖先时抛出 StateError('WFormScope 未找到')，
+    // 没有 WForm 祖先时抛出 StateError('WForm 未找到...')，
     // Flutter framework 会捕获并通过 tester.takeException 返回
     await tester.pumpWidget(
       MaterialApp(

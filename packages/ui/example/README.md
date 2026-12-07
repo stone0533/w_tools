@@ -20,7 +20,7 @@
 | └ 导航 / Tab | `lib/nav_page.dart` | WNavController（currentIndex）、onBeforeTap 拦截、WNavBar decoration / padding、Material TabBar（indicator / divider / scrollable / tabAlignment / onTap） |
 | └ 步骤 | `lib/steps_page.dart` | WStep 默认、WStepStyle 全字段、itemBuilder / separatorBuilder / semanticLabelBuilder、参数复用 |
 
-## 覆盖矩阵（24 个入口分组 / 54 条 catalog）
+## 覆盖矩阵（24 个入口分组 / 55 条 catalog）
 
 | 入口 | 页面 | 关键点 |
 |---|---|---|
@@ -31,7 +31,7 @@
 | `WStep` | steps_page、components_page | style / builders / 参数复用 |
 | `WText` / `WTextVariant` / `WTextStyles` | text_page、components_page | 11 variant / 覆盖 / 自定义主题 |
 | `WIconText` | components_page | 图标 + 文字 / gap / iconOffset / variant |
-| `WImage` | playground、states、recipes、components | 四种来源 / 状态 / 重试 / 进度 / 控制器 / 宽度铺满 + 高度上限 |
+| `WImage` | playground、states、recipes、components | 四种来源 / 状态 / 重试 / 进度 / 宽度铺满 + 高度上限 |
 | `WImageSource` | playground、states、recipes | network(headers/cacheKey) / asset / file / base64 / provider |
 | `WButton` | buttons_page | filled / outlined / text / 主题 / 尺寸 / loading / 语义 / 长按 |
 | `WPressable` | buttons_page、extensions_page | enabled / long press / pressedOpacity / toPressable |
@@ -45,7 +45,8 @@
 | `WKeepAliveWrapper` | lists_page、components_page | 开关与回收 |
 | `WNotificationListener` | lists_page、components_page | onNotification / percentage |
 | `WNumLayoutExtension` | extensions_page、components_page | allPadding / borderSideOf |
-| `WStringExtension` | extensions_page | toColor / assetImagePath |
+| `WStringExtension` | extensions_page | toColor / toCssColor |
+| `WDashedLine` | components_page | 水平虚线 / 颜色 / 间距 |
 | `WBoxDecorationExtension` | extensions_page、components_page | withBackground / circle |
 | `WWidgetExtension` | extensions_page | expanded / padding / intrinsic / decoration / toPressable |
 | `WColorExtension` | extensions_page | fromHex / toHex |
