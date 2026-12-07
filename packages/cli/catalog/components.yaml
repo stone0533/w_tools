@@ -576,7 +576,7 @@ components:
       - '未配置 hintText 时不显示占位（与 WFormDropdown 一致）；建议总是传业务文案'
       - '弹层选项默认行高 48（itemPadding 默认 vertical 12）；要紧凑显式传 EdgeInsets.zero'
       - '弹层外观用 popUpLayerPadding / popUpLayerElevation / popUpLayerShadowColor；选项间距用 itemTitlePadding'
-    related: ['`WFormDropdown`', '`WFormMultiDropdown`']
+    related: ['`WFormDropdown`', '`WFormFieldStyleScope`']
     teach: true
   - name: '`WFormDatePicker`'
     package: 'w_tools_form'
@@ -940,7 +940,6 @@ components:
       - 'loadMore 失败只更新 footer，不清空列表；不要额外 toast'
       - '不要维护 hasLoadedMorePage；footer 只读 snapshot.footerStatus'
       - 'controller 生命周期内保持稳定；不要在运行中替换'
-      - 'loading / error / errorBanner 走 WAsyncTheme；per-list 定制用 WAsyncPagedSliver'
       - 'refreshIndicatorStyle 默认值与 Flutter 3.38+ 对齐；不做自定义刷新头'
     related: ['WAsyncPagedController', 'WAsyncPagedSliver', 'WAsyncPagedFooterStatus']
     teach: true
@@ -1325,7 +1324,7 @@ components:
     docsAnchor: '2-wappplugin---插件接口'
     section: '2. WAppPlugin - 插件接口'
     useFor: 'GetX-free 的插件注册表与 dependsOn 分层初始化'
-    dontUseFor: '不要绕过 WApp.init 直接调用；WApp 内部会委托它'
+    dontUseFor: '不要绕开 WApp 重写插件分层；WApp 内部委托它，非 GetX 壳可直接 await runner.init() + runner.firstFrame()'
     usage: |
       final runner = WAppPluginRunner([EnvPlugin(), ServicePlugin()]);
       await runner.init();
@@ -1333,6 +1332,7 @@ components:
       - '插件 name 必须唯一'
       - 'dependsOn 必须引用已注册插件；循环依赖会抛 StateError'
       - '插件列表构造时确定；没有 addPlugin / removePlugin'
+      - '非 GetX 壳必须自己调 firstFrame()，否则 onFirstFrame 不会执行'
     related: ['`WAppPlugin`', '`WApp`']
     teach: true
   - name: '`WAsyncState`'
@@ -1664,7 +1664,7 @@ components:
       - "head / options 只用于探测，不解析响应体；upload 的 method 只支持 POST / PUT / PATCH"
       - "需要 status / headers 用 send（返回 WApiResponse）；get / post 只返回 data"
       - "单条请求的 dio 配置用 `options:`（关重试 / validateStatus / responseType）；headers 参数优先于 options.headers"
-      - "下载要 headers / 文件名用 downloadResponse；分页 total 在响应头用 readTotalFromResponse"
+      - "下载要 headers / 文件名用 downloadResponse；页头 total 用 send 读 WApiResponse.headers（page 已弃用）"
       - "单条请求临时覆盖信封用 `send(..., envelope: ...)`；`page` 已弃用"
       - "`download` 已弃用（7.0 删除）；用 `downloadResponse` 取 bytes + headers"
     related: ["`DioRegistry`", "`WApiBody`", "`WApiException`", "`WApiResponse`"]
@@ -1919,11 +1919,14 @@ components:
     section: '8. 能力（非 UI）'
     useFor: 'Google Maps 地图与数据区域'
     dontUseFor: '不要直接用 `GoogleMap`；需要 API Key'
-    usage: "WMap(zone: WMapZone<Shop>(maps: shops), config: const WMapOptions<Shop>())"
+    usage: |
+      final zone = WMapZone<Shop>(maps: shops); // State 字段或页面级单例
+      WMap(zone: zone, config: const WMapOptions<Shop>())
     pitfalls:
-      - "WMap/WMapZone \u6765\u81ea w_tools_map_google\uff0c\u4e0d\u662f w_tools_map"
-      - "markerId \u5fc5\u987b\u7a33\u5b9a"
+      - "WMap/WMapZone 来自 w_tools_map_google，不是 w_tools_map"
+      - "markerId 必须稳定"
       - "map_google 2.0 起旧 `WMapConfig` 已删除，改用 `WMapOptions`"
+      - "不要把 WMapZone(...) 内联在 build 里：zone 身份变化会重置选中并抢相机"
     related: ["`WMapController`", "`WMapItemMapper`"]
     teach: true
 

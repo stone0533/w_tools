@@ -140,17 +140,19 @@ bash scripts/check_feedback.sh
 
 ### 工具包 CLI 约定
 
-`w_tools_cli` / `w_tools_figma` / `w_tools_device` / `w_tools_e2e` 是四个**独立发布**的工具 CLI。
-它们不共享代码（独立版本、独立安装），但共享这套约定；新增命令 / flag 时逐条对照：
+`w_tools_cli` / `w_tools_figma` / `w_tools_device` 是三个**独立发布**的工具 CLI；
+`w_tools_e2e` 是 Flutter 库（零 runtime 依赖的测试辅助），不属于 CLI，按它自己的 README / recipe 接入。
+三个 CLI 不共享代码（独立版本、独立安装），但共享这套约定；新增命令 / flag 时逐条对照：
 
 - **值形态**：取值选项 `--depth=3` 与 `--depth 3` 都收（`figma spec 1:2 --node-depth 0` 可用）；
   布尔 flag 不接受 `=值`（`--json=true` 报未知选项）。
 - **退出码**：`0` 成功 / `1` 一般错误 / `2` 参数或配置 / `3` 额度或外部不可用 是**全仓统一**的；
   `4` 与 `5` 由各工具按自己的场景定义（figma：`4` token、`5` 网络；device：`4` 未分类执行错误）。
-  不要为了"整齐"去改另一个包的退出码；每个工具的 `--help` 必须自带退出码表。
+  不要为了"整齐"去改另一个包的退出码；顶层 `--help` 必须带退出码表（`w_tools_cli` 目前在
+  README 的退出码段，`figma` 在顶层 usage），新增命令按此补齐。
 - **`--json`**：输出必须带**版本标识**，但两套写法并存、不要求统一 ——
   `w_tools_figma` 用 `schema: "w_tools_figma.<命令>/1"` 并配 `schema/` 文件；
-  `w_tools_device` 用 `schemaVersion: 1`。各自的契约由本包 README / schema 负责说明。
+  `w_tools_device` 用 `schemaVersion: 2`。各自的契约由本包 README / schema 负责说明。
 - **`--format`**：新命令统一用 `--format=json|markdown|prompt`（按适用场景）；`--json` 只作兼容别名，
   不再作为新命令的主开关；两者必须输出同一契约。弃用 `--json` 时按下面的 flag 弃用流程标 remove-in。
 - **`--help`**：顶层 usage 与 `help <command>` 只能有一份来源（figma 把两者放在 `help.dart`），
