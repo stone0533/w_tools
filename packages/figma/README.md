@@ -22,11 +22,11 @@ CLI 用户直接用 `dart run w_tools_figma:figma`；库用户只依赖 `lib/w_t
 
 | 导出 | 用途 |
 | --- | --- |
-| `FigmaClient` / `HttpFigmaClient` | REST 客户端；`HttpFigmaClient(token: ...)` 走 `X-Figma-Token` |
+| `FigmaClient` / `HttpFigmaClient` / `FigmaHttpException` | REST 客户端与 HTTP 错误；`HttpFigmaClient(token: ...)` 走 `X-Figma-Token` |
 | `CacheStore` / `UsageEntry` | 缓存、用量、预算文件读写 |
 | `FetchCommand` / `FetchResult` | `nodes` / `imageUrls` 取数 |
-| `DiffCommand` / `DiffResult` | `diff` 命令 |
-| `FigmaSpecRenderer` / `TokenCollector` / `TokenRenderer` | 规格与 token 渲染 |
+| `DiffCommand` / `DiffResult` / `SpecChange` / `SpecNodeDelta` | `diff` 命令与变更 |
+| `FigmaSpecRenderer` / `TokenCollector` / `TokenRenderer` / `ColorUsage` / `TextStyleUsage` / `NumberUsage` | 规格与 token 渲染及 token 统计类型 |
 | `SpecDiff` / `findFigmaNode` / `pyFixed` | diff / 节点工具 |
 
 ## AI / agent 使用
