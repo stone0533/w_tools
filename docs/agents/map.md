@@ -31,6 +31,8 @@ WMap<Store>(
 > 使用其它 google_maps 类型时再直接依赖 google_maps_flutter。
 > `initialCamera` 只在**没有可渲染条目**时生效；有数据时默认取首个条目 + `defaultZoom`。
 > `update()` 会重建 marker 但不会抢走当前相机（选中后下拉刷新不会跳回第一个）。
+> 不传 `mapper` 时用默认 mapper：markerId 依次回退 `id > name > 经纬度`，经纬度缺失的条目跳过；
+> 生成模型不实现 `WMapItem` 时传 `WMapItemMapper` 或 `defaultMapItemMapper<T>()`。
 
 ## 不要用
 

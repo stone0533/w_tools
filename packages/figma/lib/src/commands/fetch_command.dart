@@ -321,15 +321,7 @@ class FetchCommand {
         ...?existing,
         'nodes': mergedNodes,
       };
-      final oldMissing = existing?['missingNodeIds'];
-      if (oldMissing is List) {
-        final remaining = oldMissing.where((id) => !mergedNodes.containsKey('$id')).toList();
-        if (remaining.isEmpty) {
-          payload.remove('missingNodeIds');
-        } else {
-          payload['missingNodeIds'] = remaining;
-        }
-      }
+      // 合并后缺的 id 已不再成立：整条缺失列表清掉，交给下一次 fetch 重新标记。
       payload.remove('missingNodeIds');
       store.write(full, payload);
       return full;

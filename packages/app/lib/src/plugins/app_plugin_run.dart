@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-/// 一次插件 [WAppPlugin.init] / [WAppPlugin.onFirstFrame] 的执行记录。
+/// 一次插件 [WAppPlugin.onInit] 的执行记录。
+///
+/// [WAppPlugin.onFirstFrame] 失败只写日志，不进入 [WAppPluginRunner.runs]。
 @immutable
 class WAppPluginRun {
   const WAppPluginRun({
