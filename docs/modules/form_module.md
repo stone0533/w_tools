@@ -403,7 +403,8 @@ class _LoginPageState extends State<LoginPage> {
 
 - **不要从 Config 开始**：字段 Config / `*Core` 是包内实现；页面统一 `WForm` + 直接字段。
 - **只读**：整页 `WForm(readOnly: true)`；单字段用字段的 `readOnly`。**文本字段**只读仍可聚焦 /
-  选中 / 复制；下拉 / 日期 / 多选 / 复选 / 单选只读为不可交互的只读态（0.5 透明、不参与焦点）。
+  选中 / 复制；下拉 / 日期 / 多选 / 复选 / 单选只读为不可交互的只读态（不参与焦点；
+  复选 / 单选额外降到 0.5 透明）。
   真正禁用用字段的 `enabled: false`，不要手写只读作用域。
 - **边框**：默认 `WFormBorderStyle.fromTheme(Theme.of(context))`；`WFormBorder` 8.0 起移除公开入口，不要直接使用。
 - **字段高度**：`WForm.fieldStyle.height` 对文本 / 下拉是**最小高度**（错误文案 / 计数器 / 多行撑高），

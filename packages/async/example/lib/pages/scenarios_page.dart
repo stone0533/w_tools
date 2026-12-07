@@ -72,23 +72,27 @@ class _ScenariosPageState extends State<ScenariosPage> {
 
   Future<void> _bootstrap() async {
     if (_bootstrapping) return;
-    if (mounted) setState(() => _bootstrapping = true);
 
-    try {
-      final results = await WAsync.tryAll<String>([
+    final results = await WAsync.tryAll<String>(
+      [
         () => Future.delayed(const Duration(milliseconds: 300), () => '配置'),
         () => Future.delayed(const Duration(milliseconds: 200), () => '用户'),
         () => Future.delayed(const Duration(milliseconds: 400), () => '通知'),
-      ], onError: (error) => _log('启动 onError：$error'));
+      ],
+      onStart: () {
+        if (mounted) setState(() => _bootstrapping = true);
+      },
+      onFinally: () {
+        if (mounted) setState(() => _bootstrapping = false);
+      },
+      onError: (error) => _log('启动 onError：$error'),
+    );
 
-      final values = [
-        for (final result in results)
-          if (result is WAsyncSuccess<String>) result.value,
-      ];
-      _log('启动完成：${values.join(' / ')}');
-    } finally {
-      if (mounted) setState(() => _bootstrapping = false);
-    }
+    final values = [
+      for (final result in results)
+        if (result is WAsyncSuccess<String>) result.value,
+    ];
+    _log('启动完成：${values.join(' / ')}');
   }
 
   Future<void> _upload() async {

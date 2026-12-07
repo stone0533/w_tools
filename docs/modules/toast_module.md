@@ -28,7 +28,7 @@ toast/
 └── lib/src/
     ├── toast.dart           # WToast 入口（静态方法）
     ├── toast_style.dart     # WToastStyle 样式（不可变）
-    └── toast_config.dart    # 旧门面（弃用，2.0 移除）
+    └── toast_theme.dart     # WToastTheme 全局默认样式（InheritedWidget）
 ```
 
 

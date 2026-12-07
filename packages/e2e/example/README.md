@@ -16,7 +16,7 @@ await E2eLogin.run(
   onError: (error, stack) => logger.warning('E2E failed: $error'),
 );
 
-// 首页首屏数据就绪后，再给设备黑盒一个稳定的等待点。
+// 必须放在首页首屏数据真正就绪的位置（不要紧跟在 E2eLogin.run(...) 之后）。
 E2eSignals.ready('home');
 ```
 
@@ -24,6 +24,7 @@ Run the host app with:
 
 ```bash
 flutter run -d <device> \
+  -t tool/main_e2e.dart \
   --dart-define=E2E=1 \
   --dart-define=E2E_EMAIL=qa@example.com \
   --dart-define=E2E_PASSWORD=secret

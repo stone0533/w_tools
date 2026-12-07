@@ -4,7 +4,7 @@ import 'package:w_tools_ui/w_tools_ui.dart';
 import 'demo_widgets.dart';
 import 'extensions_page_sections.dart';
 
-/// 7 个扩展文件 + 颜色预设 / 阴影 / 渐变 的完整演示。
+/// 5 个扩展文件 + 颜色预设 / 阴影 / 渐变 的完整演示。
 class ExtensionsDemoPage extends StatefulWidget {
   const ExtensionsDemoPage({super.key});
 

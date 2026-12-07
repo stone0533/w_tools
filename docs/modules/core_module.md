@@ -18,7 +18,7 @@ Core 模块（`w_tools_core` 子包）是整个 `w_tools` 工具库的**零业�
 - 业务校验 → `WValidator`
 - 纯正则 → `WRegExp`
 - 日志 → `WLogger`
-- 防抖 / 节流 → `WDebounce` / `WThrottle`（`WUx` 的同名方法已弃用）
+- 防抖 / 节流 → `WDebounce` / `WThrottle`（`WUx` 的同名方法 3.0 已删除）
 - 可运行示例：[packages/core/example](../../packages/core/example/README.md)
 
 - 强制规则：根 [`AGENTS.md`](../../AGENTS.md)
@@ -58,7 +58,7 @@ core/
 
 | 字段 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `tokenKey` | String | `'access_token'` | Token 存储键名 |
+| `tokenKey` | String | `'token'` | Token 存储键名 |
 | `refreshTokenKey` | String | `'refresh_token'` | 刷新 Token 存储键名 |
 | `tokenExpiryKey` | String | `'token_expiry'` | Token 过期时间存储键名 |
 

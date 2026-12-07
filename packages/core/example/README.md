@@ -7,7 +7,7 @@
 - `WEncrypt.aesEncrypt` / `aesDecrypt`
 - `WStorage.init` / `WToken`
 - `WStorage.setInt` / `getInt`
-- `WDebounce`（`WUx` 的同名方法已弃用）
+- `WDebounce`（`WUx` 的同名方法 3.0 已删除）
 - `WCountdown`
 - `WPlatform`
 - `WRegExp` / `WLogger` / `WEncrypt.base64Encode`

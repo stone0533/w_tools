@@ -28,4 +28,5 @@ dart run w_tools_device:device tap 201 821
 dart run w_tools_device:device wait --region=0,40,402,80 --timeout-ms=8000
 ```
 
-Android 把上面每条加 `--android`，坐标换成 `size --android` 报告的截图像素。
+Android 把 `shot` / `tap` / `wait` / `verify`（以及 `list` / `size`）加 `--android`，坐标换成
+`size --android` 报告的截图像素；`boot` 只启动 iOS 模拟器，没有 Android 版本。

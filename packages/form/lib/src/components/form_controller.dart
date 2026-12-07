@@ -25,7 +25,7 @@ class WFormController {
   static WFormController requireOf(BuildContext context) {
     final formData = of(context);
     if (formData == null) {
-      throw StateError('WFormScope 未找到');
+      throw StateError('WForm 未找到：WFormController.requireOf 需要在 WForm 子树内调用');
     }
     return formData;
   }

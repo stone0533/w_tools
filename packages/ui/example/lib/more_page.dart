@@ -18,7 +18,7 @@ class MorePage extends StatelessWidget {
     final demos = <(String, String, WidgetBuilder)>[
       (
         'WScaffold / WAppBar / WScreen',
-        '页面骨架、状态栏、安全区、屏幕适配、资源前缀',
+        '页面骨架、状态栏、安全区、屏幕适配',
         (_) => const ScaffoldDemoPage(),
       ),
       (
@@ -28,7 +28,7 @@ class MorePage extends StatelessWidget {
       ),
       (
         '扩展方法',
-        '数字 / 颜色 / 文字样式 / Widget / BoxDecoration',
+        '数字布局 / 颜色 / Widget / BoxDecoration',
         (_) => const ExtensionsDemoPage(),
       ),
       (
