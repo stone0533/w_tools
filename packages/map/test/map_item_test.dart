@@ -22,4 +22,24 @@ void main() {
     expect(mapper.isValid!(item), isTrue);
     expect(mapper.isValid!(_Item(null, 'bad', null, 1)), isFalse);
   });
+
+  test('默认 mapper 的 id 回退链：id > name > 经纬度', () {
+    final mapper = wMapItemMapper<_Item>();
+    expect(mapper.id(_Item(null, 'name-only', 1, 2)), 'name-only');
+    expect(mapper.id(_Item(null, null, 22.3, 114.2)), '22.3_114.2');
+    expect(mapper.position(_Item(null, null, null, null)), (latitude: 0.0, longitude: 0.0));
+  });
+
+  test('defaultMapItemMapper 对未实现 WMapItem 的 T 抛可读 ArgumentError', () {
+    expect(
+      () => defaultMapItemMapper<int>(),
+      throwsA(
+        isA<ArgumentError>().having(
+          (e) => e.message,
+          'message',
+          contains('未实现 WMapItem'),
+        ),
+      ),
+    );
+  });
 }
