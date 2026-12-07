@@ -193,4 +193,43 @@ void main() {
     expect(entry.pitfalls, isNotEmpty);
     expect(entry.teach, isTrue);
   });
+
+  test('AUDIT-B1：WMap usage 不把 WMapZone 内联进 build', () {
+    final entry = findComponent('WMap');
+    expect(entry, isNotNull);
+    expect(entry!.usage, isNotNull);
+    expect(entry.usage, isNot(contains('WMap(zone: WMapZone')));
+    expect(entry.usage, contains('final zone = WMapZone'));
+    expect(entry.pitfalls.join(), contains('内联'));
+  });
+
+  test('AUDIT-B1：WAppPluginRunner 允许非 GetX 壳直接使用', () {
+    final entry = findComponent('WAppPluginRunner');
+    expect(entry, isNotNull);
+    expect(entry!.dontUseFor, isNot(contains('不要绕过 WApp.init')));
+    expect(entry.dontUseFor, contains('非 GetX'));
+    expect(entry.pitfalls.join(), contains('firstFrame'));
+  });
+
+  test('AUDIT-B1：related 不自引用，pitfalls 不重复', () {
+    final multi = findComponent('WFormMultiDropdown');
+    expect(multi, isNotNull);
+    expect(
+      multi!.related.map((r) => r.replaceAll('`', '')),
+      isNot(contains('WFormMultiDropdown')),
+    );
+
+    final paged = findComponent('WAsyncPagedList');
+    expect(paged, isNotNull);
+    expect(paged!.pitfalls.length, paged.pitfalls.toSet().length);
+  });
+
+  test('AUDIT-B1：WApiClient pitfall 指向 send + headers，而非 page 专属的 readTotalFromResponse', () {
+    final entry = findComponent('WApiClient');
+    expect(entry, isNotNull);
+    final text = entry!.pitfalls.join('\n');
+    expect(text, contains('send'));
+    expect(text, contains('WApiResponse.headers'));
+    expect(text, isNot(contains('readTotalFromResponse')));
+  });
 }

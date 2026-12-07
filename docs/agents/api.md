@@ -37,7 +37,8 @@ final response = await dio.get('/gifts');
 - `WTokenInterceptor.shouldRefresh`：登录 / 刷新 / 公开接口自己处理 401；
 - `WApiClient.send` / `page` 的 `envelope`：单条请求覆盖信封；
 - `WApiClient` 各方法的 `options:`：单条请求的 dio 配置（关重试 / `validateStatus` / `responseType`）；
-- `downloadResponse` / `readTotalFromResponse`：下载元数据 / 页头 total；
+- `downloadResponse`：下载元数据；页头 total 用 `client.send` 读 `WApiResponse.headers`
+  （`page` 的 `readTotalFromResponse` 已随 page 弃用）；
 - `WRetryInterceptor.shouldRetry` / `disableRetryExtraKey`：自定义重试边界 / 单请求关闭；
 - `WMetricsInterceptor`：请求指标。
 

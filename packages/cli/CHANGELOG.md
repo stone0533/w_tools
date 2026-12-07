@@ -1,3 +1,11 @@
+## 2.9.17
+
+### Changed
+- catalog：`WMap` usage 改为「先建 zone 再传给 WMap」；`WAppPluginRunner` 允许非 GetX 壳直接使用；
+  `WApiClient` 页头 total 指向 `send + WApiResponse.headers`；`WFormMultiDropdown` 去掉自引用 related；
+  `WAsyncPagedList` 删除重复 pitfall。
+- `docs/agents/api.md` / `cli.md` 同步修正（device schemaVersion 2、e2e 不是 CLI、`--help` 退出码口径）。
+
 ## 2.9.16
 
 ### Changed
