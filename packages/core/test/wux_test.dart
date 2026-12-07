@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:w_tools_core/w_tools_core.dart';
 
@@ -38,9 +39,48 @@ void main() {
 
   final wux = WUx();
 
-  group('WUx - debounce 防抖', () {});
+  group('WUx - nextFrame / 平滑滚动', () {
+    testWidgets('nextFrame 在下一帧执行', (tester) async {
+      var called = false;
+      WUx().nextFrame(() => called = true);
+      expect(called, isFalse);
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      await tester.pump();
+      expect(called, isTrue);
+    });
 
-  group('WUx - throttle 节流', () {});
+    testWidgets('smoothScrollToTop/Bottom：未挂载不抛，挂载后滚到边界', (tester) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+
+      // 未挂载：直接返回，不抛异常
+      await WUx().smoothScrollToTop(controller);
+      await WUx().smoothScrollToBottom(controller);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ListView.builder(
+            controller: controller,
+            itemCount: 100,
+            itemBuilder: (context, index) => SizedBox(height: 50, child: Text('$index')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      controller.jumpTo(controller.position.maxScrollExtent);
+      final scrollUp = WUx().smoothScrollToTop(controller);
+      await tester.pumpAndSettle();
+      await scrollUp;
+      expect(controller.offset, 0);
+
+      final scrollDown = WUx().smoothScrollToBottom(controller);
+      await tester.pumpAndSettle();
+      await scrollDown;
+      expect(controller.offset, controller.position.maxScrollExtent);
+    });
+  });
 
   group('WUx - delay 延迟执行', () {
     test('延迟后执行', () async {

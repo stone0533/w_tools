@@ -82,6 +82,24 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     });
 
+    testWidgets('showWarning 使用 warningBuilder', (tester) async {
+      await tester.pumpWidget(_app());
+
+      WToast.showWarning(
+        'warn',
+        style: WToastStyle(
+          warningBuilder: (message, cancel) => Text('warn-$message'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('warn-warn'), findsOneWidget);
+      WToast.hideAll();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 10));
+    });
+
     testWidgets('showCustom 没有 builder 时抛 ArgumentError', (tester) async {
       await tester.pumpWidget(_app());
       expect(() => WToast.showCustom(), throwsArgumentError);
