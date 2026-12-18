@@ -231,7 +231,8 @@ class WAsyncPagedController<T> {
     final previousHasLoadedMore = _hasLoadedMore;
     _isLoadingMore = false;
     _loadMoreError = null;
-    _hasLoadedMore = false;
+    // 不在这里清零 _hasLoadedMore：refresh 失败时要保留「已到末页」的 noMore 状态；
+    // 成功刷新后由新的 _hasMore 决定 footer。
     _state = WAsyncState<List<T>>.loading(previousData: previousData);
     _emit();
 
@@ -293,10 +294,11 @@ class WAsyncPagedController<T> {
     );
 
     if (_disposed) return;
-    _isLoadingMore = false;
     // token 取消覆盖外部取代；generation 覆盖 onError 回调里重入
     // refresh / replaceData 的场景，避免旧失败在刷新之后写回 stale loadMoreError。
+    // 必须放在清理 _isLoadingMore 之前：否则旧 loadMore 返回会把新请求的 loading 标志清掉。
     if (generation != _generation) return;
+    _isLoadingMore = false;
 
     switch (result) {
       case WAsyncSuccess<WAsyncPage<T>>(:final value):
@@ -310,7 +312,7 @@ class WAsyncPagedController<T> {
         _page++;
         _hasMore = value.hasMore ?? true;
         _state = WAsyncState<List<T>>.ready(
-          List<T>.unmodifiable([...current, ...items]),
+          List<T>.unmodifiable(current.followedBy(items)),
         );
         _emit();
       case WAsyncFailure<WAsyncPage<T>>(:final error):

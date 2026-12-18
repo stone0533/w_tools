@@ -88,6 +88,15 @@ void main() {
       await wux.delay(() => callCount++, duration: 30);
       expect(callCount, 1);
     });
+
+    test('等待异步回调完成后再结束 Future', () async {
+      var done = false;
+      await wux.delay(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        done = true;
+      });
+      expect(done, isTrue);
+    });
   });
 
   group('WUx - duration 校验', () {

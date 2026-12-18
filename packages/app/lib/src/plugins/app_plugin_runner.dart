@@ -166,6 +166,8 @@ class WAppPluginRunner {
     if (targets.isEmpty) return;
 
     for (final plugin in targets) {
+      // 并发调用 firstFrame() 时，另一个调用可能已标记并执行了该插件。
+      if (_firstFrameNotified.contains(plugin.name)) continue;
       _firstFrameNotified.add(plugin.name);
       try {
         await plugin.onFirstFrame();

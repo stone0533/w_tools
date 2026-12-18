@@ -1,3 +1,8 @@
+## Unreleased
+
+### Fixed
+- frames 索引不再跨缓存文件合并同一 nodeId；完整缓存覆盖裁剪缓存时 provenance 一起更新。
+
 ## 1.3.2
 
 ### Fixed

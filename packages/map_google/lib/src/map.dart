@@ -131,20 +131,24 @@ class _WMapState<T> extends State<WMap<T>> {
   @override
   void didUpdateWidget(covariant WMap<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.zone != widget.zone || oldWidget.controller != widget.controller) {
+    final zoneChanged = !identical(oldWidget.zone, widget.zone);
+    if (zoneChanged || oldWidget.controller != widget.controller) {
       oldWidget.controller?._detach(this);
-      _unwireZone(oldWidget.zone);
-      _selected = null;
-      _appliedCamera = null;
-      _hasRenderableData = false;
+      // 只换 controller 时保留选中态与相机，不能把相机拉回 zone 首条。
+      if (zoneChanged) {
+        _unwireZone(oldWidget.zone);
+        _selected = null;
+        _appliedCamera = null;
+        _hasRenderableData = false;
+      }
       // 控制器只由本 State 持有：迁移给新 zone，避免新 zone 的 select 静默失效
-      if (_mapController != null && !identical(oldWidget.zone, widget.zone)) {
+      if (_mapController != null && zoneChanged) {
         oldWidget.zone.googleMapController = null;
         widget.zone.googleMapController = _mapController;
       }
       _wire();
       // 换了 zone：把新数据的相机位置同步过去
-      _syncCameraIfNeeded();
+      if (zoneChanged) _syncCameraIfNeeded();
     }
   }
 
@@ -235,7 +239,8 @@ class _WMapState<T> extends State<WMap<T>> {
     final stillExists = widget.zone.markers.any((m) => m.markerId.value == selectedId);
     if (!stillExists && mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+        // 同帧内可能又选中了新条目：只清理仍是旧选中的情况。
+        if (!mounted || !identical(_selected, selected)) return;
         setState(() => _selected = null);
         widget.config.onItemClosed?.call(selected);
       });

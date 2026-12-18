@@ -47,6 +47,29 @@ void main() {
     expect(loads, 2, reason: 'pixelRatio 不同时 key 不应互相顶掉');
   });
 
+  test('两个 zone 同时遇到未缓存的同一 iconAsset 时都会换上解码后的图标', () async {
+    final bytes = base64Decode(_pngBase64);
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMessageHandler('flutter/assets', (message) async {
+      return ByteData.view(Uint8List.fromList(bytes).buffer);
+    });
+    addTearDown(() => messenger.setMockMessageHandler('flutter/assets', null));
+
+    WMapZone<_Shop> make() => WMapZone<_Shop>(
+      maps: const [_Shop('a')],
+      mapper: wMapItemMapper<_Shop>(),
+      iconAsset: 'assets/concurrent_icon.png',
+      imagePixelRatio: 2,
+    );
+
+    final first = make();
+    final second = make();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(first.markers.single.icon, isNot(BitmapDescriptor.defaultMarker));
+    expect(second.markers.single.icon, isNot(BitmapDescriptor.defaultMarker));
+  });
+
   test('preload 后 iconAsset 直接使用缓存图标，而不是默认 Marker', () async {
     final bytes = base64Decode(_pngBase64);
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

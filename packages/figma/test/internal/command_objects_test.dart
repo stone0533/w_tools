@@ -88,6 +88,34 @@ void main() {
     );
   });
 
+  test('同一 nodeId 出现在两个缓存文件时不会合并成一行', () {
+    void writeFile(String name, String frameName) {
+      File('${store.dir.path}/$name').writeAsStringSync(jsonEncode({
+        'nodes': {
+          'c:9': {
+            'document': {
+              'id': '9:9',
+              'type': 'FRAME',
+              'name': frameName,
+              'absoluteBoundingBox': {'x': 0, 'y': 0, 'width': 10, 'height': 10},
+              'children': <Object?>[],
+            },
+          },
+        },
+      }));
+    }
+
+    writeFile('nodes-One-9-9.json', 'One');
+    writeFile('nodes-Two-9-9.json', 'Two');
+
+    final rows = framesFromIndex(store, root: root, all: false)
+        .rows
+        .where((row) => row['id'] == '9:9')
+        .toList();
+    expect(rows.map((row) => row['name']).toSet(), <String>{'One', 'Two'});
+    expect(rows, hasLength(2));
+  });
+
   test('spec：includeMarkdown 控制是否渲染，nodeDepth 裁剪 children', () {
     final withoutMarkdown = buildSpecReport(
       store,

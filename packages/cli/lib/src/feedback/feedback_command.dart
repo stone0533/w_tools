@@ -356,12 +356,15 @@ void _search(ArgResults args, Directory root, bool asJson) {
   }
 
   final channel = _channel(root, asJson);
-  final local = searchLocal(
-    root,
-    package: package,
-    query: query,
-    ledgerDir: channel.ledgerDir,
-  );
+  // 本机没有 w_tools 台账时，不要把消费方项目自己的 docs/feedback 当台账搜索。
+  final local = channel.ledgerDir == null
+      ? const <FeedbackMatch>[]
+      : searchLocal(
+          root,
+          package: package,
+          query: query,
+          ledgerDir: channel.ledgerDir,
+        );
   final github = <Map<String, Object?>>[];
   if (args['gh'] as bool) {
     try {

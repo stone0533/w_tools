@@ -78,6 +78,12 @@ void main() {
       expect(Simctl.matches(const [], null), isEmpty);
       expect(Simctl.matches(const [a, b], 'nope'), isEmpty);
     });
+
+    test('显式指定关机设备时不会被同名子串的已启动设备顶替', () {
+      // 旧行为：bootedOnly 先过滤 → 'iPhone 17' 命中已启动的 'iPhone 17 Pro'。
+      expect(Simctl.matches(const [a, b], 'iPhone 17', bootedOnly: true), isEmpty);
+      expect(Simctl.matches(const [a, b], 'iPhone 17').single.udid, 'BBBB');
+    });
   });
 
   group('Simctl.metrics（identifier → bundlePath，不猜密度）', () {
@@ -216,6 +222,8 @@ void main() {
       expect(Simctl.fallbackScale(1334, 750), 2);
       expect(Simctl.fallbackScale(2732, 2048), 2);
       expect(Simctl.fallbackScale(2266, 1488), 2);
+      // 横屏 2x iPhone（XR/11 1792×828，比例 2.16）不能被判成 3x。
+      expect(Simctl.fallbackScale(1792, 828), 2);
     });
   });
 }

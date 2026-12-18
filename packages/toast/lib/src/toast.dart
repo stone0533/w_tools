@@ -80,7 +80,13 @@ class WToast {
           // 销毁流程中。延后 1 毫秒再回调，避免用户在回调里执行 setState /
           // 导航等操作时触发框架断言。
           Future<void>.delayed(const Duration(milliseconds: 1), () {
-            onClose?.call();
+            final close = onClose;
+            if (close == null) return;
+            try {
+              close();
+            } catch (e) {
+              _reportError(onError, e);
+            }
           });
         },
         backgroundColor:
@@ -91,7 +97,7 @@ class WToast {
         clickClose: clickClose,
       );
     } catch (e) {
-      onError?.call(e);
+      _reportError(onError, e);
       return () {};
     }
   }
@@ -205,7 +211,7 @@ class WToast {
         ),
       );
     } catch (e) {
-      onError?.call(e);
+      _reportError(onError, e);
       return () {};
     }
   }
@@ -223,8 +229,13 @@ class WToast {
     final resolved = _resolveStyle(style, context);
     return _show(
       builder: (cancelFunc) => Builder(
-        builder: (context) =>
-            resolved.successBuilder?.call(message, cancelFunc) ?? _defaultMessage(context, message),
+        builder: (context) => _buildStyledContent(
+          context,
+          message,
+          resolved.successBuilder,
+          cancelFunc,
+          resolved.onError,
+        ),
       ),
       style: resolved,
       duration: duration,
@@ -243,8 +254,13 @@ class WToast {
     final resolved = _resolveStyle(style, context);
     return _show(
       builder: (cancelFunc) => Builder(
-        builder: (context) =>
-            resolved.errorBuilder?.call(message, cancelFunc) ?? _defaultMessage(context, message),
+        builder: (context) => _buildStyledContent(
+          context,
+          message,
+          resolved.errorBuilder,
+          cancelFunc,
+          resolved.onError,
+        ),
       ),
       style: resolved,
       duration: duration,
@@ -263,8 +279,13 @@ class WToast {
     final resolved = _resolveStyle(style, context);
     return _show(
       builder: (cancelFunc) => Builder(
-        builder: (context) =>
-            resolved.warningBuilder?.call(message, cancelFunc) ?? _defaultMessage(context, message),
+        builder: (context) => _buildStyledContent(
+          context,
+          message,
+          resolved.warningBuilder,
+          cancelFunc,
+          resolved.onError,
+        ),
       ),
       style: resolved,
       duration: duration,
@@ -304,9 +325,15 @@ class WToast {
 
     _loadingCancelFunc = showCustomDialog(
       toastBuilder: (cancelFunc) => Builder(
-        builder: (context) =>
-            resolved.loadingBuilder?.call(message, cancelFunc, dismissible) ??
-            _defaultLoading(context, message),
+        builder: (context) {
+          try {
+            return resolved.loadingBuilder?.call(message, cancelFunc, dismissible) ??
+                _defaultLoading(context, message);
+          } catch (e) {
+            _reportError(resolved.onError, e);
+            return _defaultLoading(context, message);
+          }
+        },
       ),
       align: resolved.align,
       // 加载提示不自动关闭
@@ -446,7 +473,33 @@ class WToast {
     try {
       BotToast.cleanAll();
     } catch (e) {
-      onError?.call(e);
+      _reportError(onError, e);
+    }
+  }
+
+  /// 上报错误但不让回调自身的异常逃逸（保持「显示失败不抛异常」契约）。
+  static void _reportError(void Function(dynamic error)? onError, Object error) {
+    if (onError == null) return;
+    try {
+      onError(error);
+    } catch (_) {
+      // onError 自己抛错也不能再向外传播。
+    }
+  }
+
+  /// 构建 style 的内容；builder 抛错时上报 onError 并回退默认文本。
+  static Widget _buildStyledContent(
+    BuildContext context,
+    Object? message,
+    Widget Function(Object? message, CancelFunc cancelFunc)? builder,
+    CancelFunc cancelFunc,
+    void Function(dynamic error)? onError,
+  ) {
+    try {
+      return builder?.call(message, cancelFunc) ?? _defaultMessage(context, message);
+    } catch (e) {
+      _reportError(onError, e);
+      return _defaultMessage(context, message);
     }
   }
 
@@ -461,7 +514,7 @@ class WToast {
       try {
         return toastBuilder(cancelFunc);
       } catch (e) {
-        onError?.call(e);
+        _reportError(onError, e);
         return const SizedBox.shrink();
       }
     };

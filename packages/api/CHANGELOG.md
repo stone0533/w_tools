@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `WTokenInterceptor` 在 401 清理 token 前后复核是否已被其他请求刷新，避免误清新 token 或重复刷新。
+
 ## 6.5.0
 
 ### Added

@@ -5,20 +5,38 @@ part of 'map.dart';
 /// key 里带 pixelRatio：同一张图用不同密度时不至于互相顶掉。
 final Map<String, BitmapDescriptor> _assetIconCache = {};
 
-/// 正在解码中的 key（避免重复解码）
-final Set<String> _loadingIconKeys = {};
+/// 正在加载中的 key -> Future；并发 preload / 多 zone 共用同一份加载结果。
+final Map<String, Future<BitmapDescriptor?>> _assetIconLoads = {};
 
 String _iconCacheKey(String asset, double imagePixelRatio) => '$asset@$imagePixelRatio';
 
 /// 加载并缓存资产图标；失败返回 null（调用方降级为默认图标）。
+///
+/// 同一 `asset@pixelRatio` 的并发调用共享同一个 Future：第二个调用方不会拿到
+/// null 后放弃，而是等同一结果再决定是否 initMap。
 Future<BitmapDescriptor?> _loadAssetIcon(
   String asset,
   double imagePixelRatio,
-) async {
+) {
   final key = _iconCacheKey(asset, imagePixelRatio);
   final cached = _assetIconCache[key];
-  if (cached != null) return cached;
-  if (!_loadingIconKeys.add(key)) return null;
+  if (cached != null) return Future<BitmapDescriptor?>.value(cached);
+  final pending = _assetIconLoads[key];
+  if (pending != null) return pending;
+
+  late Future<BitmapDescriptor?> future;
+  future = _decodeAssetIcon(key, asset, imagePixelRatio).whenComplete(() {
+    if (identical(_assetIconLoads[key], future)) _assetIconLoads.remove(key);
+  });
+  _assetIconLoads[key] = future;
+  return future;
+}
+
+Future<BitmapDescriptor?> _decodeAssetIcon(
+  String key,
+  String asset,
+  double imagePixelRatio,
+) async {
   try {
     final data = await rootBundle.load(asset);
     final icon = BitmapDescriptor.bytes(
@@ -30,8 +48,6 @@ Future<BitmapDescriptor?> _loadAssetIcon(
   } catch (_) {
     // 资产不存在/解码失败：保持默认图标，不要崩
     return null;
-  } finally {
-    _loadingIconKeys.remove(key);
   }
 }
 
@@ -177,11 +193,9 @@ class WMapZone<T> {
     final cached = _assetIconCache[key];
     if (cached != null) return cached;
     // 首次遇到就先返回默认图标，解码完成后 initMap 重建（WMap 会 setState）
-    if (!_loadingIconKeys.contains(key)) {
-      _loadAssetIcon(asset, imagePixelRatio).then((icon) {
-        if (icon != null) initMap();
-      });
-    }
+    _loadAssetIcon(asset, imagePixelRatio).then((icon) {
+      if (icon != null) initMap();
+    });
     return BitmapDescriptor.defaultMarker;
   }
 

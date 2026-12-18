@@ -101,6 +101,20 @@ void main() {
       expect(captured, isA<StateError>());
     });
 
+    test('beforeLogin 卡住也受 timeout 约束', () async {
+      final ok = await E2eLogin.run(
+        config: const E2eConfig(
+          enabled: true,
+          email: 'a',
+          password: 'b',
+          timeout: Duration(milliseconds: 20),
+        ),
+        beforeLogin: () => Completer<void>().future,
+        login: (_, __) async {},
+      );
+      expect(ok, isFalse);
+    });
+
     test('成功：login + afterLogin 都被调到', () async {
       var loggedIn = false;
       var navigated = false;

@@ -112,8 +112,9 @@ class CalibrationDetector {
   /// 设备屏幕高度至少占窗口高度的比例；明显偏小说明预览被别的窗口压住。
   static const double _minDeviceHeightRatio = 0.45;
 
-  /// 横屏预览判据：宽高比 > 1.5，且与「设备高/宽」的倒数关系误差 < 25%。
-  static const double _landscapeMinRatio = 1.5;
+  /// 横屏预览判据：bbox 宽高比接近「设备高/宽」，误差 < 25%。
+  ///
+  /// 不能用固定下限（如 >1.5）：4:3 iPad 横屏只有约 1.33，会被漏判成竖屏。
   static const double _landscapeTolerance = 0.25;
 
   /// 连通域分析前的降采样目标宽度（避免大窗口 BFS 太慢）。
@@ -147,7 +148,7 @@ class CalibrationDetector {
     // 当前映射只支持竖屏，明确报错，避免被后面的“遮挡”检查误诊。
     final previewRatio = bbox.width / bbox.height;
     final landscapeRatio = deviceHeight / deviceWidth;
-    final looksLandscape = previewRatio > _landscapeMinRatio &&
+    final looksLandscape =
         ((previewRatio - landscapeRatio).abs() / landscapeRatio) < _landscapeTolerance;
     if (deviceHeight > deviceWidth && looksLandscape) {
       throw StateError(
@@ -168,7 +169,8 @@ class CalibrationDetector {
 
     // 遮挡检测：设备屏幕应占窗口高度的多数；明显偏小说明被别的窗口压住，
     // 或者 Device Hub 里选中的是一台已关机设备（只显示机模 + Start）。
-    if (rect.height < window.height * _minDeviceHeightRatio) {
+    // rect 是截图 px，window 是 point：必须先除以 scale 再比，否则 Retina 下阈值减半。
+    if (rect.height / scale < window.height * _minDeviceHeightRatio) {
       throw StateError(
         '设备预览只识别到 ${rect.height.toStringAsFixed(0)}px 高。可能原因：'
         '① 窗口被其它窗口遮挡；② Device Hub 里选中的设备已关机 / 没有实时预览'

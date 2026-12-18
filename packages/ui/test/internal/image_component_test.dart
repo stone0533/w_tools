@@ -297,33 +297,61 @@ void main() {
       expect(identical(first, second), isTrue);
     });
 
-    testWidgets('160x90 的可重试错误优先显示重试按钮', (tester) async {
+    testWidgets('160x90 的可重试错误只显示文案（按钮需 ≥112），不溢出', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: WImage(
-            source: WImageSource.provider(MemoryImage(Uint8List.fromList([1, 2, 3]))),
-            style: const WImageStyle(width: 160, height: 90),
-            slots: WImageSlots(
-              errorWidgetBuilder: (context, data, error, retry) =>
-                  WImageErrorView(error: error, onRetry: retry),
+          home: Center(
+            child: WImage(
+              source: WImageSource.provider(MemoryImage(Uint8List.fromList([1, 2, 3]))),
+              style: const WImageStyle(width: 160, height: 90),
+              slots: WImageSlots(
+                errorWidgetBuilder: (context, data, error, retry) =>
+                    WImageErrorView(error: error, onRetry: retry),
+              ),
             ),
           ),
         ),
       );
       await tester.pump();
       expect(find.byType(WImageErrorView), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Image decode failed'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
-    testWidgets('100x100 可重试错误显示文案和重试按钮', (tester) async {
+    testWidgets('100x100 可重试错误只显示文案，不溢出', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: WImage(
-            source: WImageSource.provider(MemoryImage(Uint8List.fromList([1, 2, 3]))),
-            style: const WImageStyle(width: 100, height: 100),
-            slots: WImageSlots(
-              errorWidgetBuilder: (context, data, error, retry) =>
-                  WImageErrorView(error: error, onRetry: retry),
+          home: Center(
+            child: WImage(
+              source: WImageSource.provider(MemoryImage(Uint8List.fromList([1, 2, 3]))),
+              style: const WImageStyle(width: 100, height: 100),
+              slots: WImageSlots(
+                errorWidgetBuilder: (context, data, error, retry) =>
+                    WImageErrorView(error: error, onRetry: retry),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(WImageErrorView), findsOneWidget);
+      expect(find.text('Image decode failed'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('160x120 的可重试错误显示文案和重试按钮', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: WImage(
+              source: WImageSource.provider(MemoryImage(Uint8List.fromList([1, 2, 3]))),
+              style: const WImageStyle(width: 160, height: 120),
+              slots: WImageSlots(
+                errorWidgetBuilder: (context, data, error, retry) =>
+                    WImageErrorView(error: error, onRetry: retry),
+              ),
             ),
           ),
         ),
@@ -332,6 +360,7 @@ void main() {
       expect(find.byType(WImageErrorView), findsOneWidget);
       expect(find.text('Image decode failed'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('provider 解码失败使用 WImageProviderError', (tester) async {

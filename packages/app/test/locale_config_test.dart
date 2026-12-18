@@ -59,6 +59,17 @@ void main() {
     expect(a.hashCode, b.hashCode);
   });
 
+  test('supportedLanguages 顺序不同 hashCode 仍一致', () {
+    final a = WLocaleConfig(
+      supportedLanguages: const {'en': 'English', 'zh_CN': '中文'},
+    );
+    final b = WLocaleConfig(
+      supportedLanguages: const {'zh_CN': '中文', 'en': 'English'},
+    );
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+  });
+
   test('followSystem 与 initialLanguage 互斥', () {
     expect(
       () => WLocaleConfig(

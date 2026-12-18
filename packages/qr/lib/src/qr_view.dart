@@ -343,13 +343,20 @@ class _WQrViewState extends State<WQrView> with WidgetsBindingObserver {
   ///
   /// 插件可能多次上报未授权，这里只上报一次；重新授权后重置。
   void _onPermissionSet(QRViewController _, bool granted) {
+    if (!mounted) return;
     if (granted) {
       _permissionDeniedReported = false;
       return;
     }
     if (_permissionDeniedReported) return;
     _permissionDeniedReported = true;
-    widget.onPermissionDenied?.call();
+    final callback = widget.onPermissionDenied;
+    if (callback == null) return;
+    try {
+      callback();
+    } catch (error, stackTrace) {
+      _reportError(error, stackTrace);
+    }
   }
 
   /// 单次扫码完成后暂停相机

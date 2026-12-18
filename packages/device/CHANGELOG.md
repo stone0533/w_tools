@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- 显式指定的已关机模拟器不会再被子串匹配到另一台已启动设备；横屏 4:3 iPad 也能识别；遮挡阈值按 Retina scale 换算；横屏 2x iPhone 密度回退不再误判 3x。
+
 ## 0.4.0
 
 ### Breaking

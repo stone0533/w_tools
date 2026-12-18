@@ -229,6 +229,56 @@ void main() {
       );
     });
 
+    test('iPad 4:3 横屏（≈1.33）也识别为横屏预览并报错', () {
+      final image = synthetic(
+        width: 1024,
+        height: 768,
+        bezel: const DRect(112, 109, 912, 659),
+        inset: 10,
+      );
+      expect(
+        () => const CalibrationDetector().detect(
+          image: image,
+          window: const HubWindow(0, 0, 1024, 768),
+          scale: 1,
+          deviceWidth: 768,
+          deviceHeight: 1024,
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('横屏'), contains('Portrait')),
+          ),
+        ),
+      );
+    });
+
+    test('Retina 2x 窗口：半截预览不会被 px/point 混比放过', () {
+      final image = synthetic(
+        width: 1744,
+        height: 1200,
+        bezel: const DRect(680, 120, 900, 800),
+        inset: 20,
+      );
+      expect(
+        () => const CalibrationDetector().detect(
+          image: image,
+          window: const HubWindow(0, 0, 872, 1084),
+          scale: 2,
+          deviceWidth: 402,
+          deviceHeight: 874,
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('遮挡'),
+          ),
+        ),
+      );
+    });
+
     test('深色画面（屏幕内容也接近黑色）仍按机身外框标定', () {
       final image = img.Image(width: 872, height: 1084);
       img.fill(image, color: img.ColorRgb8(250, 250, 250));

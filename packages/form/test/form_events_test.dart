@@ -155,6 +155,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('抢占失败的 WForm 卸载不会清掉 owner 的 validatorSettings', (tester) async {
+    final form = WFormController();
+    Widget field() => const WFormTextField(name: 'a', hintText: 'A');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              WForm(key: const ValueKey('owner'), controller: form, child: field()),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(form.validatorSettings, isNotNull);
+
+    // 第二个 WForm 抢 controller 失败；它卸载时不能清掉第一个 owner 的设置。
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              WForm(key: const ValueKey('owner'), controller: form, child: field()),
+              WForm(key: const ValueKey('loser'), controller: form, child: field()),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              WForm(key: const ValueKey('owner'), controller: form, child: field()),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(form.validatorSettings, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('bordered:false 字段 setError 会断言提示', (tester) async {
     final form = WFormController();
     await tester.pumpWidget(
