@@ -1,4 +1,4 @@
-## Unreleased
+## 14.2.1
 
 ### Fixed
 - `WButton.loadingBuilder` 现在覆盖内置 loading 占位；带 `semanticLabel` / `semanticHint` 的按钮补回 tap / 长按语义动作。

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 8.2.1
 
 ### Fixed
 - 取消等待先监听任务 Future 再处理取消，避免任务同步取消后抛错成为 unhandled async error。

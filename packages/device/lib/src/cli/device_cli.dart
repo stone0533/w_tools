@@ -18,7 +18,7 @@ part 'device_android_commands.dart';
 part 'device_ios_commands.dart';
 
 /// 与 pubspec 版本保持一致；`test/docs_test.dart` 会守住。
-const String deviceCliVersion = '0.4.0';
+const String deviceCliVersion = '0.4.1';
 
 /// `--json` 的 schema 版本。2：删掉 `real` / drag 的 legacy `from`/`to`，
 /// 错误 JSON 也带 `platform`。

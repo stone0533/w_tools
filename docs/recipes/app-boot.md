@@ -11,15 +11,15 @@
 
 ```yaml
 dependencies:
-  w_tools_app_getx: ^3.3.0
-  w_tools_core: ^3.2.0
-  w_tools_api: ^6.5.0
-  w_tools_async: ^8.2.0
-  w_tools_toast: ^2.1.1
-  w_tools_ui: ^14.2.0
+  w_tools_app_getx: ^3.3.1
+  w_tools_core: ^3.2.1
+  w_tools_api: ^6.5.1
+  w_tools_async: ^8.2.1
+  w_tools_toast: ^2.1.2
+  w_tools_ui: ^14.2.1
 
 dev_dependencies:
-  w_tools_e2e: ^0.3.0   # 只在 tool/main_e2e.dart 里 import
+  w_tools_e2e: ^0.3.1   # 只在 tool/main_e2e.dart 里 import
 ```
 
 可选：需要 ScreenUtil 的 `.w` / `.sp` 时加 `flutter_screenutil`（见下文 `builder`）。

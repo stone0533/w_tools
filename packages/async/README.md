@@ -12,7 +12,7 @@ w_tools 的异步层：执行、四态状态、Controller、分页与可复用�
 
 ```yaml
 dependencies:
-  w_tools_async: ^8.2.0
+  w_tools_async: ^8.2.1
 ```
 
 要求 Flutter 3.38+。

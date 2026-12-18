@@ -1,4 +1,4 @@
-## Unreleased
+## 8.2.2
 
 ### Fixed
 - `WFormTextFieldScope.updateShouldNotify` 比较 `obscureText`；运行时切换密码模式会通知依赖的 action 重建。

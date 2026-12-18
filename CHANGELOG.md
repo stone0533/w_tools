@@ -1,3 +1,13 @@
+## 21.2.1
+
+### Changed
+- `w_tools_core` 约束抬到 `^3.2.1`，接入 `WUx.delay` 等待异步回调。
+- `w_tools_async` 约束抬到 `^8.2.1`，接入分页与取消竞态修复。
+- `w_tools_ui` 约束抬到 `^14.2.1`，接入按钮语义、`loadingBuilder` 与错误视图修复。
+- `w_tools_form` 约束抬到 `^8.2.2`，接入 controller 占用 / obscureText / requireOf 修复。
+- `w_tools_api` 约束抬到 `^6.5.1`，接入 token 刷新竞态与拦截器复用修复。
+- `w_tools_toast` 约束抬到 `^2.1.2`，接入回调与 style builder 异常隔离。
+
 ## 21.2.0
 
 ### Added

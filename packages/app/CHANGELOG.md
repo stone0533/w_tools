@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.2.1
 
 ### Fixed
 - `WLocaleConfig.hashCode` 与 mapEquals 一致（顺序无关）；并发 `firstFrame()` 时 `onFirstFrame` 只执行一次。

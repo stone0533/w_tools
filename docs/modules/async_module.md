@@ -211,5 +211,5 @@ cd packages/async
 flutter test
 ```
 
-当前 8.2.0；迁移见 [async-8.0](../migrations/async-8.0.md) / [async-8.1](../migrations/async-8.1.md)。
+当前 8.2.1；迁移见 [async-8.0](../migrations/async-8.0.md) / [async-8.1](../migrations/async-8.1.md)。
 AI 路由见 [docs/agents/async.md](../agents/async.md)。

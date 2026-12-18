@@ -1,4 +1,4 @@
-## Unreleased
+## 1.3.3
 
 ### Fixed
 - `tokens` 的 TEXT 颜色改用 `figmaPaintHex`，保留 paint opacity，与 colors 段一致。

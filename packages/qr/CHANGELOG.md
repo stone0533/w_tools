@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.1
 
 ### Fixed
 - 文档说明 `onControllerReady` 可能早于插件 `startScan` 完成，避免把初始 `pauseCamera` 当作可靠暂停。

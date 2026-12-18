@@ -37,7 +37,7 @@ iOS 上退出扫码页卡 1–3 秒，根因是旧 `qr_code_scanner` 1.x 在 `di
 
 ```yaml
 dependencies:
-  w_tools_qr: ^3.1.0
+  w_tools_qr: ^3.1.1
 ```
 
 ## 快速开始

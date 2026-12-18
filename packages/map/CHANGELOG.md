@@ -1,3 +1,8 @@
+## 3.0.2
+
+### Changed
+- README 补充：同一 `WMapZone` 内 marker id 必须唯一，重复会抛 `ArgumentError`（配合 map_google 3.0.0 的校验）。
+
 ## 3.0.1
 
 ### Changed

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.2
 
 ### Fixed
 - `WAsyncPagedList.reload()` 的程序化 show 结束后清理 ignore 标记，用户滚动不再导致重复 page1 请求。

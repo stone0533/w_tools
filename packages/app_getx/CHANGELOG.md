@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.1
 
 ### Fixed
 - `WAppOptions.hashCode` 对 routes 顺序无关；插件初始化失败时 customTasks 的错误不再成为 unhandled async error。

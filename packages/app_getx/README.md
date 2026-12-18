@@ -25,7 +25,7 @@
 
 ```yaml
 dependencies:
-  w_tools_app_getx: ^3.3.0
+  w_tools_app_getx: ^3.3.1
 ```
 
 > 本包最低要求 Flutter 3.38.0。
