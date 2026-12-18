@@ -92,12 +92,12 @@ void main() {
       final a = WAppOptions(
         title: 'Demo',
         home: home,
-        routes: {'/a': _routeA, '/b': _routeB},
+        routes: const {'/a': _routeA, '/b': _routeB},
       );
       final b = WAppOptions(
         title: 'Demo',
         home: home,
-        routes: {'/b': _routeB, '/a': _routeA},
+        routes: const {'/b': _routeB, '/a': _routeA},
       );
       expect(a, b);
       expect(a.hashCode, b.hashCode);
