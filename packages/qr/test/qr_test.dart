@@ -410,6 +410,26 @@ void main() {
       expect(errors.single, isA<StateError>());
     });
 
+    testWidgets('节流窗口过期后相同内容可再次回调', (tester) async {
+      final scanned = <String>[];
+      await pumpQrView(
+        tester,
+        scanOnce: false,
+        scanThrottle: const Duration(milliseconds: 50),
+        onScanned: (result) => scanned.add(result.code),
+      );
+
+      await _emitBarcode(tester, 'same');
+      await _emitBarcode(tester, 'same');
+      expect(scanned, ['same']);
+
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 80)),
+      );
+      await _emitBarcode(tester, 'same');
+      expect(scanned, ['same', 'same']);
+    });
+
     testWidgets('scanOnce 为 false：持续回调且不暂停相机', (tester) async {
       final scanned = <String>[];
       await pumpQrView(
@@ -587,6 +607,24 @@ void main() {
       await tester.pump();
 
       expect(reported, isA<CameraException>());
+    });
+
+    testWidgets('销毁后晚到的无权限回调不再触发 onPermissionDenied', (tester) async {
+      var deniedCount = 0;
+      await pumpQrView(
+        tester,
+        onScanned: (_) {},
+        onPermissionDenied: () => deniedCount++,
+      );
+
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: SizedBox())),
+      );
+      await _emitPlatformCall(
+        tester,
+        const MethodCall('onPermissionSet', false),
+      );
+      expect(deniedCount, 0);
     });
 
     testWidgets('无权限回调只上报一次，重新授权后可再次上报', (tester) async {

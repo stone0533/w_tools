@@ -120,6 +120,26 @@ void main() {
     expect(app.language.hasExplicitSelection, isTrue);
   });
 
+  testWidgets('followSystem 使用系统语言而不是首个 supported', (tester) async {
+    setSystemLocales(tester, const [Locale('en', 'US')]);
+
+    final app = _app(
+      localeConfig: WLocaleConfig(
+        supportedLanguages: _supported,
+        followSystem: true,
+      ),
+    );
+    await app.init();
+    await tester.pumpWidget(app.buildRoot());
+    await tester.pump();
+
+    expect(app.language.currentLanguage, 'en_US');
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).locale,
+      const Locale('en', 'US'),
+    );
+  });
+
   testWidgets('supportedLocales 只做 Flutter 列表：形态一致时不影响跟随', (tester) async {
     setSystemLocales(tester, const [Locale('zh', 'CN')]);
 

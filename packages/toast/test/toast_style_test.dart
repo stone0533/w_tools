@@ -100,6 +100,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     });
 
+    testWidgets('style builder 抛错时上报 onError 并回退默认内容', (tester) async {
+      await tester.pumpWidget(_app());
+      Object? error;
+
+      WToast.showSuccess(
+        'fallback-text',
+        style: WToastStyle(
+          onError: (e) => error = e,
+          successBuilder: (message, cancel) => throw StateError('builder boom'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(error, isA<StateError>());
+      expect(find.text('fallback-text'), findsOneWidget);
+      WToast.hideAll();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 10));
+    });
+
     testWidgets('showCustom 没有 builder 时抛 ArgumentError', (tester) async {
       await tester.pumpWidget(_app());
       expect(() => WToast.showCustom(), throwsArgumentError);

@@ -258,6 +258,7 @@ class _WFormTextFieldState extends State<WFormTextFieldCore> {
       state: this,
       isPasswordVisible: _isPasswordVisible,
       readOnly: _effectiveReadOnly,
+      obscureText: widget.obscureText,
       child: WFormFieldFrame(
         height: widget.height,
         heightIsMinimum: true,
@@ -402,10 +403,14 @@ final class WFormTextFieldScope extends InheritedWidget implements WFormTextFiel
   @override
   final bool readOnly;
 
+  @override
+  final bool obscureText;
+
   const WFormTextFieldScope._({
     required _WFormTextFieldState state,
     required this.isPasswordVisible,
     required this.readOnly,
+    required this.obscureText,
     required super.child,
   }) : _state = state;
 
@@ -418,7 +423,9 @@ final class WFormTextFieldScope extends InheritedWidget implements WFormTextFiel
 
   @override
   bool updateShouldNotify(WFormTextFieldScope oldWidget) {
-    return oldWidget.isPasswordVisible != isPasswordVisible || oldWidget.readOnly != readOnly;
+    return oldWidget.isPasswordVisible != isPasswordVisible ||
+        oldWidget.readOnly != readOnly ||
+        oldWidget.obscureText != obscureText;
   }
 
   // --- WFormTextFieldData 接口实现（全部委托给 _state）---
@@ -437,7 +444,4 @@ final class WFormTextFieldScope extends InheritedWidget implements WFormTextFiel
 
   @override
   void clear() => _state._clearField();
-
-  @override
-  bool get obscureText => _state.widget.obscureText;
 }

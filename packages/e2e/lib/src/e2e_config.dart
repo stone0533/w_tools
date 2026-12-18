@@ -24,6 +24,27 @@ enum E2eSkipReason {
   disabled,
 }
 
+/// 按构建模式与 `E2E` / `E2E_PROFILE` 开关决定跳过原因；纯函数，便于单测覆盖
+/// release / profile 分支（这些分支在 debug 测试进程里走不到）。
+E2eSkipReason? e2eModeSkipReason({
+  required bool debug,
+  required bool profile,
+  required bool release,
+  required bool envEnabled,
+  required bool profileEnabled,
+}) {
+  // 默认 debug；profile 必须显式 E2E_PROFILE=1，避免 profile 分发包自动登录。
+  final modeAllowed = debug || (profile && profileEnabled);
+  // 原因按「用户最需要先处理的那条」排序：release 是硬规则，其次开关，再是 mode。
+  return release
+      ? E2eSkipReason.releaseBuild
+      : !envEnabled
+          ? E2eSkipReason.flagOff
+          : !modeAllowed
+              ? E2eSkipReason.profileNotAllowed
+              : null;
+}
+
 /// E2E 免登录配置。
 ///
 /// 默认值来自编译期 `--dart-define`：
@@ -50,16 +71,13 @@ class E2eConfig {
     const profileFlag = String.fromEnvironment('E2E_PROFILE');
     final envEnabled = flag == '1' || flag.toLowerCase() == 'true';
     final profileEnabled = profileFlag == '1' || profileFlag.toLowerCase() == 'true';
-    // 默认 debug；profile 必须显式 E2E_PROFILE=1，避免 profile 分发包自动登录。
-    final modeAllowed = kDebugMode || (kProfileMode && profileEnabled);
-    // 原因按「用户最需要先处理的那条」排序：release 是硬规则，其次开关，再是 mode。
-    final E2eSkipReason? reason = kReleaseMode
-        ? E2eSkipReason.releaseBuild
-        : !envEnabled
-            ? E2eSkipReason.flagOff
-            : !modeAllowed
-                ? E2eSkipReason.profileNotAllowed
-                : null;
+    final reason = e2eModeSkipReason(
+      debug: kDebugMode,
+      profile: kProfileMode,
+      release: kReleaseMode,
+      envEnabled: envEnabled,
+      profileEnabled: profileEnabled,
+    );
     return E2eConfig(
       enabled: reason == null,
       email: const String.fromEnvironment('E2E_EMAIL'),

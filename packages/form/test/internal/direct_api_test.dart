@@ -477,10 +477,8 @@ void main() {
     );
     expect(core.height, 70);
   });
-}
 
-void _noopTap(String? value, ValueChanged<String> didChange) {
-  testWidgets('复选框 / 下拉 / 单选 / 多选 / 日期都接受 focusNode', (tester) async {
+  testWidgets('WFormCheckbox 接受 focusNode', (tester) async {
     final node = FocusNode();
     await pumpForm(
       tester,
@@ -494,3 +492,5 @@ void _noopTap(String? value, ValueChanged<String> didChange) {
     node.dispose();
   });
 }
+
+void _noopTap(String? value, ValueChanged<String> didChange) {}

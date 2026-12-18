@@ -40,6 +40,21 @@ void main() {
     test('包含 fuchsia 平台类型', () {
       expect(WPlatformType.values, contains(WPlatformType.fuchsia));
     });
+
+    test('各平台 getter 与 platformType 一致', () {
+      final type = WPlatform.platformType;
+      expect(WPlatform.isAndroid, type == WPlatformType.android);
+      expect(WPlatform.isIOS, type == WPlatformType.ios);
+      expect(WPlatform.isLinux, type == WPlatformType.linux);
+      expect(WPlatform.isMacOS, type == WPlatformType.macos);
+      expect(WPlatform.isWindows, type == WPlatformType.windows);
+      expect(WPlatform.isWeb, type == WPlatformType.web);
+      expect(WPlatform.isMobile, WPlatform.isAndroid || WPlatform.isIOS);
+      expect(
+        WPlatform.isDesktop,
+        WPlatform.isLinux || WPlatform.isMacOS || WPlatform.isWindows,
+      );
+    });
   });
 
   group('WValidator', () {

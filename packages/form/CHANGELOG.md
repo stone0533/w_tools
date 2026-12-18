@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Fixed
+- `WFormTextFieldScope.updateShouldNotify` 比较 `obscureText`；运行时切换密码模式会通知依赖的 action 重建。
 - 抢占 `WFormController` 失败的 `WForm` 卸载时不再清掉当前 owner 的 validatorSettings。
 - `WFormController.requireOf` 缺少 `WForm` 祖先时的错误信息改为指向 `WForm`，不再提已移除的 `WFormScope`。
 

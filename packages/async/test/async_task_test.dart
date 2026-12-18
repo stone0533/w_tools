@@ -68,6 +68,21 @@ void main() {
       expect(await future, isA<WAsyncCancelled<int>>());
     });
 
+    test('任务同步取消后再抛错，返回的 Future 错误不会变成 unhandled', () async {
+      final token = WCancelToken();
+      final future = WAsync.tryRun<int>(
+        () async {
+          token.cancel('stop');
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          throw Exception('late boom');
+        },
+        cancelToken: token,
+      );
+      expect(await future, isA<WAsyncCancelled<int>>());
+      // 留出时间让被忽略的 future 完成；有 unhandled error 时测试会失败。
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+    });
+
     test('取消与失败竞态：Exception 取消优先，Error 保留失败', () async {
       final token = WCancelToken();
       final completer = Completer<int>();

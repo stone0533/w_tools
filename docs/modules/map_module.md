@@ -56,7 +56,8 @@ packages/map_google/                  # Google 实现
 `WMapZone<T>(maps: ...)` 不传 `mapper` 时使用 `wMapItemMapper<T>()`：
 
 - MarkerId 回退链：`id` > `name` > `'lat_lng'`（三者都缺时为 `0.0_0.0`；必须稳定）；
-- 经纬度缺失的条目会被跳过（`isValid` 返回 false）。
+- 经纬度缺失的条目会被跳过（`isValid` 返回 false）；
+- 同一 `WMapZone` 内 marker id 必须唯一，重复会抛 `ArgumentError`（不会静默丢 marker）。
 
 生成模型不实现 `WMapItem` 时，传 `WMapItemMapper`，或用 `defaultMapItemMapper<T>()`
 （`T` 未实现时抛出可读的 `ArgumentError`）。

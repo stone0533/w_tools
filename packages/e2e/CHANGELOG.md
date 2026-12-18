@@ -4,6 +4,7 @@
 
 ### Fixed
 - `E2eLogin.run` 的 timeout 现在也覆盖 `beforeLogin` 与 awaited `afterLogin`。
+- 抽出构建模式判定的纯函数（行为不变），补 release / profile 跳过原因的测试。
 
 ## 0.3.0
 

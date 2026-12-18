@@ -115,8 +115,15 @@ void main() {
 
     test('aesDecrypt 错误格式抛出', () {
       final key = WEncrypt.generateKey();
-      expect(() => WEncrypt.aesDecrypt('invalid', keyStr: key), throwsException);
-      expect(() => WEncrypt.aesDecrypt('only_one_part', keyStr: key), throwsException);
+      Matcher invalidFormat() => throwsA(
+        isA<Exception>().having(
+          (e) => e.toString(),
+          'toString',
+          contains('Invalid encrypted data format'),
+        ),
+      );
+      expect(() => WEncrypt.aesDecrypt('invalid', keyStr: key), invalidFormat());
+      expect(() => WEncrypt.aesDecrypt('only_one_part', keyStr: key), invalidFormat());
     });
 
     test('相同明文不同加密（默认自动生成 iv）', () {

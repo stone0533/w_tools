@@ -390,6 +390,30 @@ void main() {
         const Duration(seconds: 2),
       );
     });
+
+    test('replace / dispose 后可以复用同一个 WTokenInterceptor / WRetryInterceptor', () {
+      final token = WTokenInterceptor(tokenGetter: () => 't');
+      final retry = WRetryInterceptor();
+      final first = DioRegistry.forBaseUrl(
+        'https://reuse-interceptor.example.com',
+        interceptors: [token, retry],
+      );
+
+      final second = DioRegistry.forBaseUrl(
+        'https://reuse-interceptor.example.com',
+        interceptors: [token, retry],
+        replace: true,
+      );
+      expect(second, isNot(same(first)));
+      expect(second.dio.interceptors, containsAll(<Interceptor>[token, retry]));
+
+      DioRegistry.dispose('https://reuse-interceptor.example.com');
+      final third = DioRegistry.forBaseUrl(
+        'https://reuse-interceptor.example.com',
+        interceptors: [token, retry],
+      );
+      expect(third.dio.interceptors, containsAll(<Interceptor>[token, retry]));
+    });
   });
 }
 

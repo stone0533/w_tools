@@ -21,6 +21,7 @@ void main() {
     expect(mapper.position(item), (latitude: 31.2, longitude: 121.5));
     expect(mapper.isValid!(item), isTrue);
     expect(mapper.isValid!(_Item(null, 'bad', null, 1)), isFalse);
+    expect(mapper.isValid!(_Item(null, 'bad2', 1, null)), isFalse);
   });
 
   test('默认 mapper 的 id 回退链：id > name > 经纬度', () {

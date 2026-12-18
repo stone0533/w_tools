@@ -126,8 +126,10 @@ void main() {
 
       await dio.post('https://example.com/api', data: {'a': 1});
 
-      // 拦截器只对 Map/String body 推断 json
+      // Content-Type 由 Dio 的 ImplyContentTypeInterceptor 推断；同时断言 token
+      // 拦截器确实注入了 Authorization，避免 onRequest 被清空时本用例仍绿。
       expect(adapter._lastContentType, 'application/json');
+      expect(adapter._lastRequestHeaders!['Authorization'], 'Bearer token');
     });
 
     test('tokenGetter 返回 null 时不添加 Authorization', () async {
@@ -599,6 +601,7 @@ void main() {
       await dio.post('https://example.com/upload', data: Uint8List.fromList([1, 2, 3]));
 
       expect(adapter._lastContentType, isNot('application/json'));
+      expect(adapter._lastRequestHeaders!['Authorization'], 'Bearer t');
     });
   });
 

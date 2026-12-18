@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 
+import '../client/dio_binding.dart';
+
 import '../client/dio_registry.dart';
 import 'extra_keys.dart';
 import 'log_support.dart' as log_support;
@@ -130,10 +132,10 @@ class WRetryInterceptor extends Interceptor {
 
   /// 绑定所属 Dio（一般不用手动调用；[DioRegistry] 会为传入的拦截器自动绑定）。
   ///
-  /// 同一个实例不能绑定到两个 Dio；多个 registry 请各建实例。
+  /// 同一个实例不能绑定到两个仍存活的 Dio；旧 Dio 经 registry 关闭后可以重新绑定。
   void bindDio(Dio dio) {
     final current = _dio;
-    if (current != null && !identical(current, dio)) {
+    if (current != null && !identical(current, dio) && !isDioClosed(current)) {
       throw ArgumentError(
         'WRetryInterceptor 已绑定到另一个 Dio；'
         '请为每个 DioRegistry 创建独立的 WRetryInterceptor 实例。',

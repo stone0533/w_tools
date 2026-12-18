@@ -99,6 +99,14 @@ void main() {
       expect(WToken.isTokenValid(), isTrue);
     });
 
+    test('空字符串 token / refresh token 不算有效', () async {
+      await WToken.saveToken('');
+      expect(WToken.isTokenValid(), isFalse);
+
+      await WToken.saveRefreshToken('');
+      expect(WToken.hasRefreshToken(), isFalse);
+    });
+
     test('hasRefreshToken', () async {
       expect(WToken.hasRefreshToken(), isFalse);
       await WToken.saveRefreshToken('rt');

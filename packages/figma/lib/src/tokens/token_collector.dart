@@ -224,7 +224,7 @@ class TokenCollector {
   String _firstFillColor(Map node) {
     for (final f in _list(node['fills'])) {
       if (f is! Map || f['visible'] == false) continue;
-      if ('${f['type']}' == 'SOLID') return figmaHex(f['color']);
+      if ('${f['type']}' == 'SOLID') return figmaPaintHex(f);
     }
     return '';
   }

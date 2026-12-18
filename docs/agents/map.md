@@ -33,6 +33,7 @@ WMap<Store>(
 > `update()` 会重建 marker 但不会抢走当前相机（选中后下拉刷新不会跳回第一个）。
 > 不传 `mapper` 时用默认 mapper：markerId 依次回退 `id > name > 经纬度`，经纬度缺失的条目跳过；
 > 生成模型不实现 `WMapItem` 时传 `WMapItemMapper` 或 `defaultMapItemMapper<T>()`。
+> 同一 `WMapZone` 内 marker id 必须唯一，重复会抛 `ArgumentError`（默认 mapper 在缺 id 时退回名称/经纬度，同名或同坐标会撞 id）。
 
 ## 不要用
 

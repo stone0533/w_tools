@@ -180,7 +180,7 @@ final logInterceptor = WLogInterceptor(
 
 - 请求已显式带 `Authorization` 时跳过注入；否则按 `tokenGetter` 注入。
 - 显式 `Authorization` 的请求 401 时**不接管**：不清理、不刷新、不重试，直接把 401 交给调用方（避免用 session token 覆盖 API Key / 第三方凭证）。
-- 同一个 `WTokenInterceptor` 只能绑定一个 Dio；多个 registry 请各建实例，共享实例会在第二次绑定时报 `ArgumentError`。
+- 同一个 `WTokenInterceptor` 只能同时绑定一个**仍存活**的 Dio；旧 Dio 经 registry 关闭（replace / dispose / 淘汰）后可以重新绑定，便于复用同一拦截器实例。
 - 登录 / 刷新 / 公开接口可用 `shouldRefresh` 跳过自动刷新；返回 false 时不清理、不刷新、不重试。
 - 刷新失败 / 未配置 `tokenRefresher` / 达到 `maxAuthRetries` 时调用 `onAuthFailure`，适合跳登录或清会话。
 - **并发 401 共享同一次刷新（single-flight）**，不会重复调用 `tokenRefresher`。

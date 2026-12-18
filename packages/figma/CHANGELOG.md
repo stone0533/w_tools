@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Fixed
+- `tokens` 的 TEXT 颜色改用 `figmaPaintHex`，保留 paint opacity，与 colors 段一致。
 - frames 索引不再跨缓存文件合并同一 nodeId；完整缓存覆盖裁剪缓存时 provenance 一起更新。
 
 ## 1.3.2

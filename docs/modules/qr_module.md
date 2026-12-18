@@ -178,7 +178,7 @@ await controller.restart();
 | `controller` | `WQrController` | 必填 | 相机控制器；由调用方创建并持有 |
 | `style` | `WQrOverlayStyle?` | `WQrOverlayStyle()` | 扫描框样式；传 `null` 全屏扫描（见 §1） |
 | `onScanned` | `void Function(WQrScanResult)?` | `null` | 扫码结果回调；仅在 `Barcode.code` 非空时触发；单次模式最多一次 |
-| `onControllerReady` | `void Function(WQrController)?` | `null` | 相机就绪回调；平台视图（重新）创建后触发，参数就是 `controller` |
+| `onControllerReady` | `void Function(WQrController)?` | `null` | 相机就绪回调；平台视图（重新）创建后触发，参数就是 `controller`。插件的 `startScan` 可能仍在异步进行，见 dartdoc |
 | `onPermissionDenied` | `VoidCallback?` | `null` | 无相机权限回调；只在「未授权」首次触发，重新授权后重置 |
 | `onError` | `void Function(Object, StackTrace)?` | `null` | 错误回调（相机操作失败、流错误、回调自身异常）；未提供时 debug 下 `debugPrint` |
 | `cameraFacing` | `CameraFacing` | `CameraFacing.back` | 摄像头方向。运行期修改会**重建平台视图**并重置扫描状态 |

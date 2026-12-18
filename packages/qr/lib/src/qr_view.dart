@@ -50,6 +50,10 @@ class WQrView extends StatefulWidget {
   /// 相机控制器就绪回调
   ///
   /// 平台视图（重新）创建后触发，参数就是 [controller]；适合做一次初始相机设置。
+  ///
+  /// 注意：此时插件的 `startScan` 可能仍在异步进行；不要假设马上能暂停相机
+  /// （立即 `pauseCamera` 可能被随后的 startScan 覆盖）。需要后台暂停请通过
+  /// 生命周期切换或稍后再调用。
   final void Function(WQrController controller)? onControllerReady;
 
   /// 没有相机权限时的回调

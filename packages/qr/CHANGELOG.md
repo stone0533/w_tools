@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- 文档说明 `onControllerReady` 可能早于插件 `startScan` 完成，避免把初始 `pauseCamera` 当作可靠暂停。
 - `WQrView` 销毁后晚到的未授权回调不再触发 `onPermissionDenied`；回调异常按 onError 处理。
 
 ## 3.1.0

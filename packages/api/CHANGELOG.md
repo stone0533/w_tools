@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- `DioRegistry` 关闭旧 Dio（replace / dispose / 淘汰）后，`WTokenInterceptor` / `WRetryInterceptor` 可重新绑定，支持复用长生命周期拦截器实例。
 - `WTokenInterceptor` 在 401 清理 token 前后复核是否已被其他请求刷新，避免误清新 token 或重复刷新。
 
 ## 6.5.0

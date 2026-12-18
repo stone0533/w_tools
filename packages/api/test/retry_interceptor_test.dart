@@ -76,6 +76,24 @@ void main() {
     expect(adapter.calls, 1);
   });
 
+  test('即使显式把 401 加进 retryOnStatusCodes 也不重试', () async {
+    final localAdapter = _SequenceAdapter([401]);
+    final localDio = Dio(BaseOptions(baseUrl: 'https://retry401.test'));
+    localDio.httpClientAdapter = localAdapter;
+    final retry = WRetryInterceptor(
+      maxRetries: 2,
+      baseDelay: Duration.zero,
+      jitter: false,
+      retryOnStatusCodes: const {401},
+    );
+    localDio.interceptors.add(retry);
+    retry.bindDio(localDio);
+    final localClient = WApiClient(localDio);
+
+    await expectLater(localClient.get('/user'), throwsA(isA<WApiException>()));
+    expect(localAdapter.calls, 1);
+  });
+
   test('非重试状态码（404）不重试', () async {
     adapter = _SequenceAdapter([404]);
     dio.httpClientAdapter = adapter;
