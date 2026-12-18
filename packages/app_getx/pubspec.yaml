@@ -24,7 +24,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   get: ^4.7.3
-  w_tools_app: ^4.2.1
+  w_tools_app: ^4.2.0
 
 dev_dependencies:
   flutter_test:
