@@ -34,10 +34,10 @@ void main() {
       ..writeAsStringSync('- 包/版本：w_tools_ui 1.0.0\n- 实际：needle\n');
 
     final out = <String>[];
-    final code = await runZoned(
-      () async => (await command.run(
+    final code = runZoned(
+      () => command.run(
         <String>['search', 'needle', '--root', root.path, '--json'],
-      )).exitCode,
+      ).exitCode,
       zoneSpecification: ZoneSpecification(
         print: (self, parent, zone, line) => out.add(line),
       ),
