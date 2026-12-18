@@ -30,6 +30,35 @@ void main() {
     cancel();
   });
 
+  test('onError 自身抛错也不会向外冒泡', () {
+    expect(
+      () => WToast.showModal(
+        builder: (c) => const SizedBox.shrink(),
+        onError: (_) => throw StateError('onError boom'),
+      ),
+      returnsNormally,
+    );
+  });
+
+  testWidgets('onClose 抛错不冒泡，交给 onError', (tester) async {
+    await tester.pumpWidget(_app(onUnderlayTap: () {}));
+    Object? error;
+
+    WToast.showModal(
+      builder: (cancel) => const Text('modal-close-boom'),
+      onClose: () => throw StateError('close boom'),
+      onError: (e) => error = e,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tapAt(_barrierPoint);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(error, isA<StateError>());
+  });
+
   testWidgets('showModal 点遮罩即关闭并触发 onClose', (tester) async {
     await tester.pumpWidget(_app(onUnderlayTap: () {}));
     var closed = false;

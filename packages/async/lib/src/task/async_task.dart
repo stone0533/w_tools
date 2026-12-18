@@ -380,20 +380,24 @@ class WAsync {
     Future<T> future,
     WCancelToken cancelToken,
   ) async {
-    cancelToken.throwIfCancelled();
-
     final cancelCompleter = Completer<T>();
-    void onCancel(Object? _) {
+    void onCancel(Object? reason) {
       if (!cancelCompleter.isCompleted) {
         cancelCompleter.completeError(
-          WCancellationException(cancelToken.cancelReason),
+          WCancellationException(reason),
         );
       }
     }
 
+    // 先建 Future.any（立即监听 future），再处理已取消的 token：
+    // 否则 task 同步段取消后返回的 Future 后续抛错会变成 unhandled error。
+    final any = Future.any<T>([future, cancelCompleter.future]);
     cancelToken.addListener(onCancel);
     try {
-      return await Future.any<T>([future, cancelCompleter.future]);
+      if (cancelToken.isCancelled) {
+        onCancel(cancelToken.cancelReason);
+      }
+      return await any;
     } finally {
       cancelToken.removeListener(onCancel);
     }

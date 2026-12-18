@@ -170,6 +170,71 @@ void main() {
       expect(controller.snapshot.value.isLoadingMore, isFalse);
       expect(controller.state.value.data, [1, 2]);
     });
+
+    test('旧 loadMore 被 replaceData 取代后，不会清掉新 loadMore 的 loading 标志', () async {
+      final newGate = Completer<void>();
+      var loadMoreCalls = 0;
+      final controller = WAsyncPagedController<int>((page, _) async {
+        if (page == 1) return const WAsyncPage<int>(items: [1], hasMore: true);
+        loadMoreCalls++;
+        if (loadMoreCalls == 1) {
+          // 第一个 loadMore 会被 replaceData 取消，不需要等它返回数据。
+          await Completer<void>().future;
+        }
+        await newGate.future;
+        return const WAsyncPage<int>(items: [3]);
+      });
+      addTearDown(controller.dispose);
+
+      await controller.refresh();
+      final oldLoad = controller.loadMore();
+      await Future<void>.delayed(Duration.zero);
+
+      controller.replaceData([9], hasMore: true);
+      final newLoad = controller.loadMore();
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.snapshot.value.isLoadingMore, isTrue);
+
+      await oldLoad;
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.snapshot.value.isLoadingMore, isTrue);
+
+      newGate.complete();
+      await newLoad;
+      expect(controller.state.value.data, [9, 3]);
+    });
+
+    test('重叠 refresh 失败时仍保留已到末页的 noMore', () async {
+      final gates = <Completer<void>>[];
+      var refreshCalls = 0;
+      final controller = WAsyncPagedController<int>((page, _) async {
+        if (page == 2) return const WAsyncPage<int>(items: []);
+        refreshCalls++;
+        if (refreshCalls == 1) {
+          return const WAsyncPage<int>(items: [1], hasMore: true);
+        }
+        final gate = Completer<void>();
+        gates.add(gate);
+        await gate.future;
+        throw StateError('refresh failed');
+      });
+      addTearDown(controller.dispose);
+
+      await controller.refresh();
+      await controller.loadMore();
+      expect(controller.snapshot.value.footerStatus, WAsyncPagedFooterStatus.noMore);
+
+      final firstRefresh = controller.refresh();
+      await Future<void>.delayed(Duration.zero);
+      final secondRefresh = controller.refresh();
+      await Future<void>.delayed(Duration.zero);
+      gates[1].complete();
+      await secondRefresh;
+      expect(controller.snapshot.value.footerStatus, WAsyncPagedFooterStatus.noMore);
+
+      gates[0].complete();
+      await firstRefresh;
+    });
   });
 
   group('失败与取消', () {

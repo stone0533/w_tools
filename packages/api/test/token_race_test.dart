@@ -68,4 +68,37 @@ void main() {
     expect(refreshes, 1, reason: '晚到的 401 不应再触发一次刷新');
     expect(token, 'new-1', reason: '晚到的 401 不应把刚写入的新 token 清掉');
   });
+
+  test('清理 token 期间其他请求刷新成功：401 直接用新 token 重试，不再刷新', () async {
+    const base = 'https://race-clear.example.com';
+    var token = 'old';
+    var refreshes = 0;
+
+    final registry = DioRegistry.forBaseUrl(base);
+    registry.dio.httpClientAdapter = _RaceAdapter('new');
+    registry.dio.interceptors.add(
+      WTokenInterceptor(
+        dio: registry.dio,
+        tokenGetter: () => token,
+        tokenClearer: () async {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          if (token == 'old') token = '';
+        },
+        tokenRefresher: () async {
+          refreshes++;
+          token = 'refreshed-$refreshes';
+          return token;
+        },
+      ),
+    );
+
+    final request = registry.dio.get<dynamic>('/fast');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    token = 'new';
+    final response = await request;
+
+    expect(response.statusCode, 200);
+    expect(refreshes, 0, reason: '清理期间已被别处刷新，不应二次刷新');
+    expect(token, 'new');
+  });
 }

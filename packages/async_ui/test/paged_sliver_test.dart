@@ -32,8 +32,9 @@ void main() {
 
     expect(find.text('item 1'), findsOneWidget);
     expect(find.text('item 2'), findsOneWidget);
-    // WAsyncPagedSliver 不再包含 footer；footer 由调用方的滚动壳负责。
-    expect(find.text('Pull up to load more'), findsNothing);
+    // WAsyncPagedSliver 不再包含 footer：ready 分支只有一个 SliverList。
+    expect(find.byType(SliverList), findsOneWidget);
+    expect(find.byType(SliverToBoxAdapter), findsNothing);
   });
 
   testWidgets('WAsyncPagedSliver 空态使用 emptyBuilder', (tester) async {

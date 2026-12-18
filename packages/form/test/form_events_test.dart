@@ -94,8 +94,9 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byKey(const ValueKey<String>('w-form-duplicate-controller')), findsOneWidget);
-    // 第一个 WForm 不受影响，仍正常渲染。
+    // 第一个 WForm 不受影响，仍正常渲染，且默认校验设置仍在。
     expect(find.text('A'), findsWidgets);
+    expect(form.validatorSettings, isNotNull);
   });
 
   testWidgets('同一帧替换 WForm（key 变化）仍可复用 controller', (tester) async {
@@ -153,6 +154,7 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+    expect(form.validatorSettings, isNotNull);
   });
 
   testWidgets('抢占失败的 WForm 卸载不会清掉 owner 的 validatorSettings', (tester) async {
@@ -199,6 +201,7 @@ void main() {
     await tester.pump();
     expect(form.validatorSettings, isNotNull);
     expect(tester.takeException(), isNull);
+    expect(form.validatorSettings, isNotNull);
   });
 
   testWidgets('bordered:false 字段 setError 会断言提示', (tester) async {

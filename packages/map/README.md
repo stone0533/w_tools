@@ -73,6 +73,7 @@ final mapper = WMapItemMapper<ShopDto>(
 `implements WMapItem` 时可以不传 `mapper`：`WMapZone` 使用 `wMapItemMapper<T>()`，markerId 依次回退
 `id > name > 经纬度`（都缺时为 `0.0_0.0`），经纬度缺失的条目跳过。生成模型不实现 `WMapItem` 时传
 `WMapItemMapper`，或用 `defaultMapItemMapper<T>()`（`T` 未实现时给出可读 `ArgumentError`）。
+同一 `WMapZone` 内 marker id 必须唯一；重复 id 会抛 `ArgumentError`，不会静默丢 marker。
 
 ## 完整地图
 

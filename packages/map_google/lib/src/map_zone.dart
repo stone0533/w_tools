@@ -210,11 +210,17 @@ class WMapZone<T> {
     final nextSignatures = <String, Object>{};
     final nextItems = <String, T>{};
 
+    final seenIds = <String>{};
     maps?.forEach((element) {
       if (mapper.isValid?.call(element) == false) return;
-      renderable.add(element);
-
       final id = mapper.id(element);
+      if (!seenIds.add(id)) {
+        throw ArgumentError(
+          'WMapZone 的 marker id 重复："$id"。同一地图里的条目必须提供唯一 id；'
+          '默认 mapper 在缺少 id 时会退回名称/经纬度，同名的多条数据会撞 id。',
+        );
+      }
+      renderable.add(element);
       final position = _latLngOf(element);
       final name = mapper.name?.call(element);
       final icon = _iconFor(element);

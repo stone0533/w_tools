@@ -226,11 +226,36 @@ void main() {
       expect(zone.markers.first.icon, BitmapDescriptor.defaultMarker);
     });
 
-    test('没有 iconBuilder 时回退到 zone.icon / 默认图标', () {
-      final zone = WMapZone<_TestMapItem>(
+    test('没有 iconBuilder 时优先用 zone.icon，未设置才回退默认图标', () {
+      final zoneIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
+      final withIcon = WMapZone<_TestMapItem>(
+        maps: const [_TestMapItem(id: 'a', latitude: 1, longitude: 2)],
+        icon: zoneIcon,
+      );
+      expect(withIcon.markers.first.icon, zoneIcon);
+
+      final noIcon = WMapZone<_TestMapItem>(
         maps: const [_TestMapItem(id: 'a', latitude: 1, longitude: 2)],
       );
-      expect(zone.markers.first.icon, BitmapDescriptor.defaultMarker);
+      expect(noIcon.markers.first.icon, BitmapDescriptor.defaultMarker);
+    });
+
+    test('重复 marker id 显式报错，而不是静默丢 marker', () {
+      expect(
+        () => WMapZone<_TestMapItem>(
+          maps: const [
+            _TestMapItem(id: 'dup', latitude: 1, longitude: 2),
+            _TestMapItem(id: 'dup', latitude: 3, longitude: 4),
+          ],
+        ),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            contains('marker id 重复'),
+          ),
+        ),
+      );
     });
 
     test('null lat/lng → 跳过该条目，不再落到 (0.0, 0.0)', () {
@@ -505,6 +530,42 @@ void main() {
       await controller.select(zone.maps!.first);
       await tester.pump();
       expect(selected?.id, 'a');
+    });
+
+    testWidgets('同帧重新选中时，旧选中的 post-frame 清理不覆盖新选中', (tester) async {
+      final closed = <String?>[];
+      final controller = WMapController<_TestMapItem>();
+      final zone = WMapZone<_TestMapItem>(
+        maps: const [
+          _TestMapItem(id: 'a', name: 'A', latitude: 1, longitude: 2),
+          _TestMapItem(id: 'b', name: 'B', latitude: 3, longitude: 4),
+        ],
+      );
+      final a = zone.maps![0];
+      final b = zone.maps![1];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: WMap<_TestMapItem>(
+              controller: controller,
+              zone: zone,
+              config: WMapOptions<_TestMapItem>(
+                onItemClosed: (item) => closed.add(item.id),
+              ),
+            ),
+          ),
+        ),
+      );
+      await controller.select(a);
+      await tester.pump();
+
+      // 数据更新让旧选中失效（schedule post-frame 清理），同帧又选中新条目。
+      zone.update([b]);
+      await controller.select(b);
+      await tester.pump();
+
+      expect(closed, isEmpty, reason: '新选中不能被旧选中的清理回调误关');
     });
 
     testWidgets('WMapController 随 WMap 挂载/卸载绑定', (tester) async {

@@ -266,6 +266,30 @@ void main() {
 
       expect(captured, isTrue);
     });
+
+    testWidgets('运行时关闭 obscureText，常驻 PasswordToggle 随 scope 重建并隐藏', (tester) async {
+      var obscure = true;
+      late StateSetter setOuter;
+      await pumpForm(
+        tester,
+        child: StatefulBuilder(
+          builder: (context, setState) {
+            setOuter = setState;
+            return textCore(
+              obscureText: obscure,
+              name: 'pwd',
+              initialValue: 'x',
+              actions: const [WFormTextFieldPasswordToggle()],
+            );
+          },
+        ),
+      );
+      expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+
+      setOuter(() => obscure = false);
+      await tester.pump();
+      expect(find.byIcon(Icons.visibility_off), findsNothing);
+    });
   });
 
   group('WFormTextFieldClearButton（预置 action）', () {

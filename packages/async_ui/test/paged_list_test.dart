@@ -440,6 +440,13 @@ void main() {
 
     expect(find.text('header'), findsOneWidget);
     expect(find.text('item 1'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is SliverPadding && widget.padding == const EdgeInsets.symmetric(horizontal: 12),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('WAsyncPagedList 拒绝负数 autoLoadThreshold', (tester) async {
@@ -543,6 +550,50 @@ void main() {
     expect(
       tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
       0,
+    );
+  });
+
+  testWidgets('resetScrollOnReload:false 时 reload 保留滚动位置', (tester) async {
+    var filtered = false;
+    final controller = WAsyncPagedController<int>((page, _) async {
+      return WAsyncPage<int>(
+        items: List<int>.generate(filtered ? 20 : 30, (index) => index),
+        hasMore: false,
+      );
+    });
+    addTearDown(controller.dispose);
+    await controller.refresh();
+    final reloadRequests = ValueNotifier<int>(0);
+    addTearDown(reloadRequests.dispose);
+
+    await tester.pumpWidget(
+      _app(
+        WAsyncPagedList<int>(
+          controller: controller,
+          itemBuilder: (context, item) => SizedBox(
+            height: 40,
+            child: Text('item $item'),
+          ),
+          reloadRequests: reloadRequests,
+          autoLoadThreshold: null,
+          resetScrollOnReload: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    final before = tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+    expect(before, greaterThan(0));
+
+    filtered = true;
+    reloadRequests.value++;
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
+      greaterThan(0),
     );
   });
 

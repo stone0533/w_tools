@@ -163,26 +163,44 @@ void main() {
     expect(log, ['a', 'b', 'c']);
   });
 
-  test('依赖未注册、循环依赖、name 重复都抛 StateError', () async {
+  test('依赖未注册、循环依赖、name 重复都抛带原因的 StateError', () async {
     await expectLater(
       WAppPluginRunner([
         _RecorderPlugin('a', log: <String>[], dependsOn: ['nope']),
       ]).init(),
-      throwsA(isA<StateError>()),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('未注册'), contains('nope')),
+        ),
+      ),
     );
     await expectLater(
       WAppPluginRunner([
         _RecorderPlugin('a', log: <String>[], dependsOn: ['b']),
         _RecorderPlugin('b', log: <String>[], dependsOn: ['a']),
       ]).init(),
-      throwsA(isA<StateError>()),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('循环依赖'), contains('a'), contains('b')),
+        ),
+      ),
     );
     await expectLater(
       WAppPluginRunner([
         _RecorderPlugin('a', log: <String>[]),
         _RecorderPlugin('a', log: <String>[]),
       ]).init(),
-      throwsA(isA<StateError>()),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('name 必须唯一'),
+        ),
+      ),
     );
   });
 

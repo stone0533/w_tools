@@ -471,6 +471,34 @@ dependency_overrides:
       expect(out, contains('已最新 w_tools_async'));
     });
 
+    test('只有 lock 落后（pubspec 无需改写）时写入模式仍会跑 pub get', () async {
+      final root = _project();
+      final fetcher = _FakeFetcher('https://example.test', <String, LatestRelease?>{
+        'w_tools_core': _rel('3.1.1'),
+        'w_tools_ui': _rel('8.0.1'),
+        'w_tools_async': _rel('6.1.0'),
+        'w_tools_cli': _rel('1.18.0'),
+        'w_tools_figma': _rel('0.13.1'),
+      });
+      File('${root.path}/pubspec.lock').writeAsStringSync(
+        _lock.replaceFirst('version: "6.1.0"', 'version: "6.0.9"'),
+      );
+      var pubCalls = 0;
+
+      final (code, _) = await _run(
+        ['--root', root.path],
+        fetcher: fetcher,
+        pubRunner: (executable, arguments, workingDirectory) {
+          pubCalls++;
+          return ProcessResult(0, 0, '', '');
+        },
+      );
+
+      expect(code, 0);
+      expect(pubCalls, 1, reason: 'pubspec 无需改写但 lock 落后，仍应运行 pub get');
+      expect(File('${root.path}/pubspec.yaml').readAsStringSync(), _pubspec);
+    });
+
     test('workspace 项目：exit 2', () async {
       final root = _project(
         pubspec: 'name: demo_app\nresolution: workspace\ndependencies:\n  w_tools_core: ^3.1.1\n',

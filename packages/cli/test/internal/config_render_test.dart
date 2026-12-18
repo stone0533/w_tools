@@ -20,6 +20,8 @@ void main() {
     expect(parsed.banned, isEmpty);
     expect(parsed.aiTargets, defaults.aiTargets);
     expect(parsed.aiLanguage, defaults.aiLanguage);
+    expect(parsed.aiFigma, defaults.aiFigma);
+    expect(parsed.feedbackEnabled, defaults.feedbackEnabled);
   });
 
   test('渲染文本里的 palette / rules 示例都是注释掉的', () {

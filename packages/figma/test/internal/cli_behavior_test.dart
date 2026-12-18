@@ -557,11 +557,12 @@ void main() {
         },
       },
     }));
-    File('${root.path}/.figma-token').writeAsStringSync('not-a-figma-token');
+    final tokenFile = store.tokenFile..parent.createSync(recursive: true);
+    tokenFile.writeAsStringSync('not-a-figma-token');
 
     final result = await run(<String>['fetch', 'nodes', 'K', '1:2', '--check-stale']);
     expect(result.exitCode, 4, reason: '${result.stderr}');
-    expect('${result.stderr}', contains('figd_'));
+    expect('${result.stderr}', contains('需要 figd_ 开头'));
   });
 
   test('cache stats 拒绝 --all；cache clean 需要 --yes', () async {

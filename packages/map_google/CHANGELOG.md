@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- 重复 marker id 会抛可读 `ArgumentError`；默认 mapper 同名/同坐标不再静默丢 marker。
 - 并发预加载 / 多 zone 共用 iconAsset 时共享一次解码且都重建图标；只换 controller 不再重置选中态与相机；同帧新选中不被 post-frame 清理。
 
 ## 2.0.1

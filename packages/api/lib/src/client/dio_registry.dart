@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../api_settings.dart';
 import '../interceptors/retry.dart';
 import '../interceptors/token.dart';
+import 'dio_binding.dart';
 
 /// Dio 实例注册表：按 `(baseUrl, key)` 缓存并复用 [Dio] 实例
 ///
@@ -20,6 +21,11 @@ import '../interceptors/token.dart';
 /// ).dio;
 /// final response = await dio.get('/gifts');
 /// ```
+void _closeDio(Dio dio, {bool force = false}) {
+  markDioClosed(dio);
+  dio.close(force: force);
+}
+
 class DioRegistry {
   /// Dio 实例
   late Dio _dio;
@@ -63,7 +69,7 @@ class DioRegistry {
       }
     } catch (_) {
       // 绑定失败时不要留下一个半初始化的 Dio。
-      _dio.close(force: true);
+      _closeDio(_dio, force: true);
       rethrow;
     }
   }
@@ -130,12 +136,12 @@ class DioRegistry {
     if (replace) {
       // 只替换目标桶：不带 key 的 replace 不应关掉同一 baseUrl 下的命名桶。
       final old = _instances.remove(cacheKey);
-      old?._dio.close(force: true);
+      if (old != null) _closeDio(old._dio, force: true);
     }
     final existing = _instances[cacheKey];
     if (existing != null && existing._expired) {
       _instances.remove(cacheKey);
-      existing._dio.close(force: false);
+      _closeDio(existing._dio);
     }
     final active = _instances[cacheKey];
     if (active != null) {
@@ -189,7 +195,7 @@ class DioRegistry {
     while (_instances.isNotEmpty && _instances.length > max) {
       final oldest = _instances.keys.first;
       final evicted = _instances.remove(oldest);
-      evicted?._dio.close(force: false);
+      if (evicted != null) _closeDio(evicted._dio);
     }
   }
 
@@ -202,7 +208,7 @@ class DioRegistry {
     if (registry == null) return null;
     if (registry._expired) {
       _instances.remove(cacheKey);
-      registry._dio.close(force: false);
+      _closeDio(registry._dio);
       return null;
     }
     return registry.dio;
@@ -290,21 +296,22 @@ class DioRegistry {
   static void dispose(String baseUrl, {String? key}) {
     if (key != null) {
       final registry = _instances.remove((baseUrl, key));
-      registry?._dio.close(force: true);
+      if (registry != null) _closeDio(registry._dio, force: true);
       return;
     }
     // 不带 key 时清理该 baseUrl 下的所有桶（默认 + 命名 key），
     // 避免调用方只关默认桶、命名桶泄漏。
     final keys = _instances.keys.where((entry) => entry.$1 == baseUrl).toList();
     for (final cacheKey in keys) {
-      _instances.remove(cacheKey)?._dio.close(force: true);
+      final removed = _instances.remove(cacheKey);
+      if (removed != null) _closeDio(removed._dio, force: true);
     }
   }
 
   /// 清空所有缓存的实例
   static void clearCache() {
     for (final registry in _instances.values) {
-      registry._dio.close(force: true);
+      _closeDio(registry._dio, force: true);
     }
     _instances.clear();
   }

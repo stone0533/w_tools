@@ -220,9 +220,25 @@ void main() {
     final app = _app();
     var lazyCalled = false;
 
-    await app.start(onLazyInit: () => lazyCalled = true);
+    await app.init(onLazyInit: () => lazyCalled = true);
+    expect(lazyCalled, isFalse, reason: '没有 pump 首帧前不应调用');
+    tester.binding.scheduleFrame();
     await tester.pump();
     expect(lazyCalled, isTrue);
+  });
+
+  testWidgets('插件初始化失败时 customTasks 的错误不会成为 unhandled async error', (tester) async {
+    final app = _app(plugins: [_FlakyPlugin('flaky')]);
+    final task = Future<void>.delayed(
+      const Duration(milliseconds: 5),
+      () => throw StateError('task failed'),
+    );
+
+    await expectLater(
+      app.start(customTasks: [task]),
+      throwsA(isA<WAppPluginInitException>()),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
   });
 
   testWidgets('changeLanguage 使用局部刷新，不触发全树 reassemble', (tester) async {

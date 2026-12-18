@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- 取消等待先监听任务 Future 再处理取消，避免任务同步取消后抛错成为 unhandled async error。
 - `WAsyncPagedController`：旧 loadMore 不再清掉新请求的 loading 标志；refresh 失败保留已翻页状态；追加列表只复制一次。
 
 ## 8.2.0

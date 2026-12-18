@@ -41,6 +41,32 @@ void main() {
     expect(body16.count, 6);
   });
 
+  test('TEXT 填充带 opacity 时 tokens 文本颜色与 colors 一致', () {
+    final c = TokenCollector();
+    c.collect({
+      'id': '1:2',
+      'type': 'TEXT',
+      'characters': 'Hi',
+      'style': {
+        'fontFamily': 'Inter',
+        'fontSize': 14,
+        'textAlignHorizontal': 'LEFT',
+      },
+      'fills': [
+        {
+          'type': 'SOLID',
+          'opacity': 0.5,
+          'color': {'r': 0, 'g': 0, 'b': 0, 'a': 1},
+        },
+      ],
+      'children': <Object?>[],
+    });
+    final text = c.texts.values.single;
+    final color = c.colors.keys.single;
+    expect(text.color, '#000000@0.50');
+    expect(text.color, color);
+  });
+
   test('run 的 textCase 不同不会合并', () {
     final c = TokenCollector();
     c.collect({
