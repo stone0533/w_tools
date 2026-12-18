@@ -35,6 +35,9 @@ WMap<Shop>(
 `zone` / `WMapOptions` 建在 State 字段或页面级单例，不要每次 build 新建；
 从业务侧关闭选中用 `WMapController.closeSelection(item)`。完整示例见 [`example/`](example/)。
 
+同一 `WMapZone` 内 marker id 必须唯一；重复会抛 `ArgumentError`。默认 mapper 在缺少 id 时
+按 `name` / 经纬度回退，同名或同坐标的多条数据需要显式提供唯一 id。
+
 需要 Google Maps API Key；Android/iOS 原生配置见 `example/`。
 
 ## 历史迁移

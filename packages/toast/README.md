@@ -18,7 +18,7 @@
 
 ```yaml
 dependencies:
-  w_tools_toast: ^2.1.1
+  w_tools_toast: ^2.1.2
 ```
 
 先在 `MaterialApp` 上完成 BotToast 初始化（只做一次）：

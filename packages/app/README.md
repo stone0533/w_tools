@@ -61,7 +61,7 @@ class AnalyticsPlugin extends WAppPlugin {
 
 ```yaml
 dependencies:
-  w_tools_app_getx: ^3.3.0
+  w_tools_app_getx: ^3.3.1
 ```
 
 语言与外观类型也可以直接引用：

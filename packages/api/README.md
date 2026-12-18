@@ -38,7 +38,7 @@ Token、日志、重试、指标都是按需加；下面「高级配置」里的
 
 ```yaml
 dependencies:
-  w_tools_api: ^6.5.0
+  w_tools_api: ^6.5.1
 ```
 
 ```bash

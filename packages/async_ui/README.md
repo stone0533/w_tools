@@ -15,7 +15,7 @@
 
 ```yaml
 dependencies:
-  w_tools_async_ui: ^2.3.1
+  w_tools_async_ui: ^2.3.2
 ```
 
 要求 Flutter 3.38+、`w_tools_async >=8.2.0 <9.0.0`。

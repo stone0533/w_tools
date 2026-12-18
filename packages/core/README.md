@@ -25,7 +25,7 @@
 
 ```yaml
 dependencies:
-  w_tools_core: ^3.2.0
+  w_tools_core: ^3.2.1
 ```
 
 ```bash

@@ -76,6 +76,7 @@
 
 - [api 2.0](api-2.0.md)：日志片段、注册表配置冲突报错
 - [map_google 2.0](map_google-2.0.md)：`WMapConfig` → `WMapOptions`
+- [map_google 3.0](map_google-3.0.md)：重复 marker id 改为抛错，需提供唯一 id
 - [api 2.1](api-2.1.md)：401 重试不再隐式注册 Dio
 - [api 5.0](api-5.0.md)：删除日志旧 bool 参数
 - [api 6.0](api-6.0.md)：`WApiConfig` → `WApiSettings`、删除空壳数据层 / `WApiBody.kind` / 日志友好提示

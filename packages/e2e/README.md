@@ -10,7 +10,7 @@
 
 ```yaml
 dev_dependencies:
-  w_tools_e2e: ^0.3.0
+  w_tools_e2e: ^0.3.1
 ```
 
 或：

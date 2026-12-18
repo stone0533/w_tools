@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.5.1
 
 ### Fixed
 - `DioRegistry` 关闭旧 Dio（replace / dispose / 淘汰）后，`WTokenInterceptor` / `WRetryInterceptor` 可重新绑定，支持复用长生命周期拦截器实例。

@@ -15,7 +15,7 @@
 
 ```yaml
 dev_dependencies:
-  w_tools_device: ^0.4.0
+  w_tools_device: ^0.4.1
 ```
 
 或：
