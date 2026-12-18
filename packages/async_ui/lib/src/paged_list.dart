@@ -192,20 +192,23 @@ class _WAsyncPagedListState<T> extends State<WAsyncPagedList<T>> {
     }
 
     // 不等待 show() 的 onRefresh：立即刷新数据，让 show() 只负责动画。
-    // ignore 标记保证 indicator 回调不会再次刷新 page1。
+    // ignore 标记保证 indicator 回调不会再次刷新 page1；show() 结束（含被忽略）
+    // 后必须清掉标记，否则后续手动下拉会被误吞。
     _ignoreNextIndicatorRefresh = true;
     _startRefresh();
-    state.show();
+    unawaited(
+      state.show().whenComplete(() {
+        _ignoreNextIndicatorRefresh = false;
+      }),
+    );
   }
 
   bool _onScrollNotification(ScrollNotification notification) {
     if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
       return false;
     }
-    if (notification is ScrollStartNotification && notification.dragDetails != null) {
-      // show() 被忽略后，用户手动下拉仍应能正常刷新。
-      _ignoreNextIndicatorRefresh = false;
-    }
+    // 不能在这里清 _ignoreNextIndicatorRefresh：程序化 show() 的动画期间用户
+    // 一滚动就会清掉标记，随后 indicator 的 onRefresh 会再发一次 page1。
     if (notification is ScrollEndNotification) {
       _scheduleAutoLoadCheck();
     }

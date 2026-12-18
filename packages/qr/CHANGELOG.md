@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `WQrView` 销毁后晚到的未授权回调不再触发 `onPermissionDenied`；回调异常按 onError 处理。
+
 ## 3.1.0
 
 ### Added

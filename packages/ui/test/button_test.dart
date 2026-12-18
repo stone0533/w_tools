@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -187,6 +189,22 @@ void main() {
       expect(find.bySemanticsLabel('正在提交'), findsOneWidget);
     });
 
+    testWidgets('loadingBuilder 覆盖内置 loading 占位', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          WButton.filled(
+            label: '提交',
+            loading: true,
+            loadingBuilder: (_) => const Text('自定义加载'),
+            onTap: () {},
+          ),
+        ),
+      );
+      expect(find.text('自定义加载'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('提交'), findsNothing);
+    });
+
     testWidgets('禁用时不触发点击', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
@@ -239,6 +257,30 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('semanticLabel 不吞掉按钮的 tap / 长按语义动作', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _wrap(
+          WButton.filled(
+            label: '❤',
+            semanticLabel: '收藏',
+            semanticHint: '双击收藏',
+            onTap: () {},
+            onLongPress: () {},
+          ),
+        ),
+      );
+      final semanticsFinder = find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.label == '收藏',
+      );
+      expect(semanticsFinder, findsOneWidget);
+      final node = tester.getSemantics(semanticsFinder);
+      final data = node.getSemanticsData();
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
+      expect(data.hasAction(SemanticsAction.longPress), isTrue);
+      handle.dispose();
     });
 
     testWidgets('tooltip 包一层 Tooltip', (tester) async {

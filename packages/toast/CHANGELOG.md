@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `onError` / `onClose` 回调自身抛错不再向外逃逸；style builder 构建异常会上报 onError 并回退默认内容。
+
 ## 2.1.1
 
 ### Changed

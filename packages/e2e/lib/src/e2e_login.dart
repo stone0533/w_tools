@@ -41,14 +41,14 @@ class E2eLogin {
     var stage = 'beforeLogin';
     try {
       if (beforeLogin != null) {
-        await beforeLogin();
+        await Future<void>.sync(beforeLogin).timeout(cfg.timeout);
       }
       stage = 'auto login';
       await login(cfg.email, cfg.password).timeout(cfg.timeout);
       debugPrint('[E2E] auto login ok: ${cfg.email}');
       final after = _runAfterLogin(afterLogin, onError);
       if (awaitAfterLogin) {
-        await after;
+        await after.timeout(cfg.timeout);
       } else {
         unawaited(after);
       }

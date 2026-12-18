@@ -213,8 +213,17 @@ class WTokenInterceptor extends Interceptor {
 
     // 本次请求带出去的是哪个 token：晚到的 401 可能发生在别的请求已经刷新之后。
     final usedToken = _bearerTokenOf(err.requestOptions);
-    final currentToken = _nonBlank(tokenGetter?.call());
-    final refreshedByOthers = currentToken != null && currentToken != usedToken;
+    var currentToken = _nonBlank(tokenGetter?.call());
+    var refreshedByOthers = currentToken != null && currentToken != usedToken;
+
+    if (!refreshedByOthers) {
+      // 清理前再读一次：避免快照之后、清理之前有其他请求刷新成功。
+      final beforeClear = _nonBlank(tokenGetter?.call());
+      if (beforeClear != null && beforeClear != usedToken) {
+        currentToken = beforeClear;
+        refreshedByOthers = true;
+      }
+    }
 
     if (!refreshedByOthers) {
       // 清除失效 token；即使不重试，也不应把旧 token 留在存储里。
@@ -224,6 +233,12 @@ class WTokenInterceptor extends Interceptor {
         await tokenClearer?.call();
       } catch (e) {
         log_support.logError('tokenClearer failed: $e');
+      }
+      // 清理期间若有别的请求刷新成功，重新读取新 token 并直接重试。
+      final afterClear = _nonBlank(tokenGetter?.call());
+      if (afterClear != null && afterClear != usedToken) {
+        currentToken = afterClear;
+        refreshedByOthers = true;
       }
     }
 
@@ -240,7 +255,7 @@ class WTokenInterceptor extends Interceptor {
         'Unauthorized, token already refreshed by another request',
       );
       try {
-        await _retryRequestWithNewToken(err, handler, currentToken, retryCount);
+        await _retryRequestWithNewToken(err, handler, currentToken!, retryCount);
       } on DioException catch (retryError) {
         // 重试请求自身失败（例如 5xx）：把真实错误交给调用方，而不是原始 401。
         super.onError(retryError, handler);

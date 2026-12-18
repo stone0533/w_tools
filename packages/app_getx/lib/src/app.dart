@@ -170,6 +170,11 @@ class WApp {
     List<Future<void>>? customTasks,
   }) async {
     WidgetsFlutterBinding.ensureInitialized();
+    // customTasks 是调用方已经启动的 Future：插件 init 抛错时不会走到下面的
+    // Future.wait，先挂一个监听，避免它的错误变成 unhandled async error。
+    for (final task in customTasks ?? const <Future<void>>[]) {
+      unawaited(task.then<void>((_) {}, onError: (Object _, StackTrace __) {}));
+    }
     _ensureSystemLocaleObserver();
     _syncSystemLocale();
 

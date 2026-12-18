@@ -210,7 +210,10 @@ class WAppOptions {
     initialRoute,
     Object.hashAll(getPages ?? const <GetPage<dynamic>>[]),
     Object.hashAll(
-      routes?.entries.map((e) => Object.hash(e.key, e.value)) ?? const <int>[],
+      // == 用 mapEquals 不关心顺序，hashCode 也必须顺序无关。
+      ((routes?.entries ?? const <MapEntry<String, WidgetBuilder>>[]).toList()
+            ..sort((a, b) => a.key.compareTo(b.key)))
+          .map((e) => Object.hash(e.key, e.value)),
     ),
     navigatorKey,
     theme,

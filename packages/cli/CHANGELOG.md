@@ -1,3 +1,8 @@
+## Unreleased
+
+### Fixed
+- feedback search 在没有本机台账时不再搜索消费方自己的 docs/feedback；必填字段留空视为缺失。
+
 ## 2.9.17
 
 ### Changed

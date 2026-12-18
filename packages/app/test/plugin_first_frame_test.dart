@@ -17,6 +17,23 @@ class _SplashPlugin extends WAppPlugin {
   }
 }
 
+class _CountingFirstFramePlugin extends WAppPlugin {
+  _CountingFirstFramePlugin(this.name);
+
+  @override
+  final String name;
+
+  int firstFrameCount = 0;
+
+  @override
+  Future<void> onInit() async {}
+
+  @override
+  Future<void> onFirstFrame() async {
+    firstFrameCount++;
+  }
+}
+
 void main() {
   testWidgets('firstFrame 在 post-frame 里 allowFirstFrame 后会补排一帧', (tester) async {
     final binding = tester.binding;
@@ -42,5 +59,17 @@ void main() {
 
     await tester.pump();
     expect(binding.sendFramesToEngine, isTrue);
+  });
+
+  testWidgets('并发 firstFrame() 时每个插件的 onFirstFrame 只执行一次', (tester) async {
+    final a = _CountingFirstFramePlugin('a');
+    final b = _CountingFirstFramePlugin('b');
+    final runner = WAppPluginRunner([a, b]);
+    await runner.init();
+
+    await Future.wait([runner.firstFrame(), runner.firstFrame()]);
+
+    expect(a.firstFrameCount, 1);
+    expect(b.firstFrameCount, 1);
   });
 }

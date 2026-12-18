@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `WAsyncPagedController`：旧 loadMore 不再清掉新请求的 loading 标志；refresh 失败保留已翻页状态；追加列表只复制一次。
+
 ## 8.2.0
 
 ### Added

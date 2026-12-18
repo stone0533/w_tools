@@ -521,6 +521,10 @@ void _mergeFrameRow(Map<String, Map<String, Object?>> out, String id, Map<String
   if (existingCacheDepth != null &&
       (nextCacheDepth == null || nextCacheDepth < existingCacheDepth)) {
     existing['cacheDepth'] = nextCacheDepth;
+    // provenance 必须跟着赢家走：否则 cacheDepth=null 却仍指向 dN 文件。
+    final nextCacheFile = next['cacheFile'];
+    if (nextCacheFile != null) existing['cacheFile'] = nextCacheFile;
+    if (nextFetched is String) existing['fetchedAt'] = nextFetched;
   }
 }
 
@@ -548,7 +552,9 @@ void _mergeFrameRow(Map<String, Map<String, Object?>> out, String id, Map<String
       if (id.isEmpty) continue;
       _mergeFrameRow(
         out,
-        id,
+        // 同一 nodeId 可能同时存在于多个 Figma 文件的缓存里；只按 id 合并会
+        // 混用 name/page/cacheFile。key 带上 cacheFile，文件内仍按 id 合并。
+        '$cacheFile\u0000$id',
         <String, Object?>{
           ...row,
           'cacheFile': cacheFile,

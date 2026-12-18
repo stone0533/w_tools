@@ -20,13 +20,13 @@ class WUx {
   /// 延迟执行
   ///
   /// [duration] 必须为非负毫秒数。等待 [duration] 毫秒后调用 [function]；
-  /// Future 在函数执行完成后结束。
+  /// Future 在函数执行（含其返回的 Future）完成后结束。
   Future<void> delay(Function() function, {int duration = 0}) async {
     if (duration < 0) {
       throw ArgumentError.value(duration, 'duration', 'duration 必须为非负毫秒数');
     }
     await Future.delayed(Duration(milliseconds: duration));
-    function();
+    await function();
   }
 
   /// 在下一帧执行 [function]

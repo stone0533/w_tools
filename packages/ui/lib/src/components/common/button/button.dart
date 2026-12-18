@@ -208,7 +208,8 @@ class WButton extends StatelessWidget {
     final body = Builder(
       builder: (context) {
         final child = content ?? _buildButtonLabel(this);
-        return loading ? _buildButtonLoading(context, child, loadingLabel) : child;
+        if (!loading) return child;
+        return loadingBuilder?.call(context) ?? _buildButtonLoading(context, child, loadingLabel);
       },
     );
 
@@ -256,6 +257,10 @@ class WButton extends StatelessWidget {
         label: label.isEmpty ? null : label,
         hint: semanticHint,
         liveRegion: loading,
+        // excludeSemantics 会丢弃按钮子树（FilledButton 等）的语义动作，
+        // 必须把 tap / 长按补回这个节点，否则读屏能听到按钮却无法激活。
+        onTap: interactive ? (onTap ?? _noop) : null,
+        onLongPress: interactive ? onLongPress : null,
         excludeSemantics: true,
         child: button,
       );

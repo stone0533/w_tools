@@ -72,7 +72,9 @@ class Simctl {
   /// （2732×2048、1334×750）—— 只看宽会把横屏 iPhone 误判成 2x。
   static int fallbackScale(int pixelWidth, int pixelHeight) {
     if (pixelWidth > 0 && pixelHeight > 0 && pixelWidth > pixelHeight) {
-      return pixelWidth / pixelHeight > 1.8 ? 3 : 2;
+      // 横屏：2x 的 XR/11 是 1792×828（≈2.16），3x 的 iPhone 是 2622×1206（≈2.17）；
+      // 只看宽高比会把 2x 误判成 3x，按宽度区分。
+      return pixelWidth / pixelHeight > 1.8 && pixelWidth >= 2400 ? 3 : 2;
     }
     if (pixelHeight > 0 && pixelWidth / pixelHeight > 0.65) return 2;
     if (pixelWidth >= 1536 || pixelWidth < 1080) return 2;
@@ -125,10 +127,16 @@ class Simctl {
     String? query, {
     bool bootedOnly = false,
   }) {
+    // 精确匹配必须在 bootedOnly 过滤之前：否则显式指定一台已关机设备
+    // （如 iPhone 17）会退化成子串命中另一台已启动设备（iPhone 17 Pro）。
+    if (query != null && query.isNotEmpty) {
+      final exact = all.where((d) => d.udid == query || d.name == query).toList();
+      if (exact.isNotEmpty) {
+        return bootedOnly ? exact.where((d) => d.isBooted).toList() : exact;
+      }
+    }
     final pool = bootedOnly ? all.where((d) => d.isBooted) : all;
     if (query == null || query.isEmpty) return pool.toList();
-    final exact = pool.where((d) => d.udid == query || d.name == query).toList();
-    if (exact.isNotEmpty) return exact;
     final lower = query.toLowerCase();
     return pool.where((d) => d.name.toLowerCase().contains(lower)).toList();
   }

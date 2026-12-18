@@ -5,6 +5,9 @@ import 'package:w_tools_app_getx/w_tools_app_getx.dart';
 
 GetPage<dynamic> _page(String name) => GetPage(name: name, page: () => const SizedBox.shrink());
 
+Widget _routeA(BuildContext context) => const SizedBox.shrink();
+Widget _routeB(BuildContext context) => const SizedBox.shrink();
+
 void main() {
   group('WAppOptions 校验', () {
     test('必须提供 home 或 initialRoute + getPages', () {
@@ -80,6 +83,22 @@ void main() {
       const home = SizedBox.shrink();
       final a = WAppOptions(title: 'Demo', home: home);
       final b = WAppOptions(title: 'Demo', home: home);
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    });
+
+    test('routes 顺序不同 == / hashCode 仍一致', () {
+      const home = SizedBox.shrink();
+      final a = WAppOptions(
+        title: 'Demo',
+        home: home,
+        routes: const {'/a': _routeA, '/b': _routeB},
+      );
+      final b = WAppOptions(
+        title: 'Demo',
+        home: home,
+        routes: const {'/b': _routeB, '/a': _routeA},
+      );
       expect(a, b);
       expect(a.hashCode, b.hashCode);
     });

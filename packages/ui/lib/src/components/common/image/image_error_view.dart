@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../internal/ui_strings.dart';
 import 'image_types.dart';
 
-/// 文案 / 操作按钮各自需要的最小高度；低于该高度只显示图标，避免溢出。
+/// 文案 / 操作按钮各自需要的最小高度；低于该高度只显示对应内容，避免溢出。
+///
+/// 按钮行总高：图标 24 + 间距 4 + 文案约 16 + 间距 4 + 按钮最小 40 + 上下 padding 16 ≈ 104；
+/// 取 112 留余量，避免 88–111 区间出现 RenderFlex overflow。
 const double _kTextMinHeight = 64;
-const double _kActionMinHeight = 88;
+const double _kActionMinHeight = 112;
 
 /// 现成的「错误 + 重试」占位。
 ///

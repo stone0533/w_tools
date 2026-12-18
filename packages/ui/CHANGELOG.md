@@ -1,3 +1,9 @@
+## Unreleased
+
+### Fixed
+- `WButton.loadingBuilder` 现在覆盖内置 loading 占位；带 `semanticLabel` / `semanticHint` 的按钮补回 tap / 长按语义动作。
+- `WImageErrorView` 操作按钮最小高度阈值调到 112，避免 88–111 高度溢出。
+
 ## 14.2.0
 
 ### Added

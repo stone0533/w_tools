@@ -1,3 +1,8 @@
+## Unreleased
+
+### Fixed
+- `WUx.delay` 等待回调返回的 Future 完成后再结束（与文档一致）。
+
 ## 3.2.0
 
 ### Added

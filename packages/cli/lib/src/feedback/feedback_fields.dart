@@ -54,10 +54,15 @@ Map<String, String> feedbackFieldValues(String text) {
 Set<String> feedbackFieldsIn(String text) => feedbackFieldValues(text).keys.toSet();
 
 /// 返回缺失的必填字段（展示第一个别名）。
+///
+/// 字段名存在但值为空（模板原样提交）也算缺失。
 List<String> missingFeedbackFields(String text) {
-  final present = feedbackFieldsIn(text);
+  final values = feedbackFieldValues(text);
+  bool filled(String alias) => values.entries.any(
+    (entry) => entry.key.startsWith(alias) && entry.value.trim().isNotEmpty,
+  );
   return [
     for (final aliases in feedbackRequiredFields)
-      if (!aliases.any((a) => present.any((key) => key.startsWith(a)))) aliases.first,
+      if (!aliases.any(filled)) aliases.first,
   ];
 }

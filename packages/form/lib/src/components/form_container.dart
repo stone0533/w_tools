@@ -176,9 +176,14 @@ class _WFormState extends State<WForm> {
 
   @override
   void dispose() {
-    _releaseController(widget.controller, this);
-    if (formValidatorSettingsOf(widget.controller) == _settings) {
-      setFormValidatorSettings(widget.controller, null);
+    // 只有没有其他 WForm 接管 controller 时才能清理它的 validatorSettings；
+    // 抢占失败 / 已被别的 WForm 接管的视图不能清掉新 owner 的设置。
+    final currentOwner = _controllerHosts[widget.controller];
+    if (currentOwner == null || identical(currentOwner, this)) {
+      _releaseController(widget.controller, this);
+      if (formValidatorSettingsOf(widget.controller) == _settings) {
+        setFormValidatorSettings(widget.controller, null);
+      }
     }
     super.dispose();
   }

@@ -21,6 +21,23 @@ void main() {
     expect(draft.missingFields, contains('环境'));
   });
 
+  test('必填字段留空（模板原样提交）也算缺失', () {
+    final draft = FeedbackDraft(
+      package: 'ui',
+      title: '空白',
+      body: '''- 包/版本：w_tools_ui 5.0.0
+- 环境：
+- 命令 / 输入：x
+- 期望：x
+- 实际：x
+- 影响：x
+- 建议：x
+- 复现数据：x
+''',
+    );
+    expect(draft.missingFields, contains('环境'));
+  });
+
   test('合法正文补待处理标题并生成预填 URL', () {
     final draft = FeedbackDraft(package: 'ui', title: 'WImage 空白', body: _body);
     expect(draft.missingFields, isEmpty);

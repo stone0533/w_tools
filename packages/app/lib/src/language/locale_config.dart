@@ -103,7 +103,10 @@ class WLocaleConfig {
   @override
   int get hashCode => Object.hash(
     Object.hashAll(
-      supportedLanguages.entries.map((e) => Object.hash(e.key, e.value)),
+      // == 用 mapEquals 不关心顺序，hashCode 也必须顺序无关。
+      (supportedLanguages.entries.toList()..sort((a, b) => a.key.compareTo(b.key))).map(
+        (e) => Object.hash(e.key, e.value),
+      ),
     ),
     initialLanguage,
     fallbackLanguage,

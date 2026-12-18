@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `E2eLogin.run` 的 timeout 现在也覆盖 `beforeLogin` 与 awaited `afterLogin`。
+
 ## 0.3.0
 
 ### Added
